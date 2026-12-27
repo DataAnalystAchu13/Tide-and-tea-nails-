@@ -117,6 +117,10 @@ async function supabaseBackend() {
   };
 }
 
+// Press-ons are sold in the shop, not booked as a home visit, so the booking form leaves them out.
+const isPressOn = (t) => t && (t.id === "pressons" || /press[\s-]?on/i.test(t.name || ""));
+function bookableTypes() { return cfg.extensionTypes.filter((t) => !isPressOn(t)); }
+
 function previewBackend() {
   const KEY = "tide.preview.bookings";
   const listeners = new Set();
@@ -285,11 +289,12 @@ function stepSet() {
   <div class="group" role="radiogroup" aria-label="Extension type">
     <span class="label">Extension type</span>
     <div class="choice-grid">
-      ${cfg.extensionTypes.map((t) => `
+      ${bookableTypes().map((t) => `
       <label class="choice"><input type="radio" name="ext" value="${esc(t.id)}" ${draft.extension?.id === t.id ? "checked" : ""}>
         <span class="box"><span class="row"><b>${esc(t.name)}</b><span class="price">${setPrice(t, cfg)}</span></span><small>${esc(t.description || "")}</small></span>
       </label>`).join("")}
     </div>
+    <p class="hint small">Looking for press-ons? <a href="/shop/">Shop press-on sets</a>.</p>
   </div>
   <div class="group">
     <span class="label">Length ${cfg.lengths.every((l) => !l.price) && showsPrices(cfg) ? `<span class="opt">(all lengths included)</span>` : ""}</span>
@@ -999,7 +1004,7 @@ function bind() {
 
   form.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.name === "ext") draft.extension = cfg.extensionTypes.find((x) => x.id === t.value) || null;
+    if (t.name === "ext") draft.extension = bookableTypes().find((x) => x.id === t.value) || null;
     if (t.name === "len") draft.length = cfg.lengths.find((x) => x.id === t.value) || null;
     if (t.name === "shape") draft.shape = t.value;
     if (t.name === "addon") draft.addOns = [...form.querySelectorAll('input[name="addon"]:checked')].map((i) => cfg.addOns.find((a) => a.id === i.value)).filter(Boolean);
@@ -1058,7 +1063,7 @@ async function boot() {
   if (promo) { draft.promo = promo; saveDraft(); }
   const want = params.get("set");
   if (want) {
-    const t = cfg.extensionTypes.find((x) => x.id === want);
+    const t = bookableTypes().find((x) => x.id === want);
     if (t) { draft.extension = t; step = 0; saveDraft(); }
   }
   if (want || promo) history.replaceState(null, "", location.pathname + location.hash);
@@ -1076,7 +1081,7 @@ async function boot() {
     cfg = mergeConfig(remote);
     renderPrices();
     // Re-resolve selections against the live price list so prices are current.
-    if (draft.extension) draft.extension = cfg.extensionTypes.find((x) => x.id === draft.extension.id) || null;
+    if (draft.extension) draft.extension = bookableTypes().find((x) => x.id === draft.extension.id) || null;
     if (draft.length) draft.length = cfg.lengths.find((x) => x.id === draft.length.id) || null;
     draft.addOns = draft.addOns.map((a) => cfg.addOns.find((x) => x.id === a.id)).filter(Boolean);
     if (draft.lat != null) draft.distanceKm = distanceKm({ lat: draft.lat, lng: draft.lng }, cfg.studio);

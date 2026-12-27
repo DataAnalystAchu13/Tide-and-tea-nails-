@@ -384,18 +384,20 @@ function pageHead(eyebrow, title, text = "", extra = "") {
 </div></section>`;
 }
 
-/** First card in the shop: opens the booking page with "Custom press-on designs" already picked. */
+/** First card in the shop: custom press-ons are ordered over WhatsApp (they are not a home-visit booking). */
 function customPressonCard(c) {
   const t = c.config.extensionTypes.find((x) => x.id === "pressons");
   if (!t) return "";
-  return `<a class="pcard pcard-custom" href="/book/?set=${encodeURIComponent(t.id)}#book">
+  const L = contactLinks(c);
+  const ask = L.wa ? `${L.wa}?text=${encodeURIComponent("Hi! I'd like custom press-on nails made for me.")}` : "/contact/";
+  return `<a class="pcard pcard-custom" href="${esc(ask)}"${L.wa ? ' rel="noopener" target="_blank"' : ""}>
   <div class="pimg"><svg class="bunny" aria-hidden="true"><use href="#bunny"/></svg>
     <svg class="sp sp1" aria-hidden="true"><use href="#sparkle"/></svg><svg class="sp sp2" aria-hidden="true"><use href="#sparkle"/></svg>
     <span class="badge sale">Made for you</span>
     <span class="pcard-custom-cta">Design yours</span>
   </div>
   <h3>${esc(t.name)}</h3>
-  <p class="pprice"><b>${setPrice(t, c.config, "From ")}</b> <small class="muted">Book your set</small></p>
+  <p class="pprice"><b>${setPrice(t, c.config, "From ")}</b> <small class="muted">Ask on WhatsApp</small></p>
 </a>`;
 }
 
@@ -529,7 +531,7 @@ ${promoBand(c)}
 ${setsBanner(c)}
 ${shows(c, "services") ? `<section class="section"><div class="wrap">
   <div class="sec-head"><h2>${rich(tx(c, "home.servicesTitle"))}</h2><a class="more" href="/services/">${esc(tx(c, "home.servicesLink"))}</a></div>
-  <div class="svc-grid">${c.config.extensionTypes.slice(0, 6).map((t) => `<a class="svc card" href="/book/#book"><h3>${esc(t.name)}</h3><p>${esc(t.description || "")}</p><span class="svc-price">${setPrice(t, c.config, "from ")}</span></a>`).join("")}</div>
+  <div class="svc-grid">${c.config.extensionTypes.filter((t) => !(t.id === "pressons" || /press[\s-]?on/i.test(t.name || ""))).slice(0, 6).map((t) => `<a class="svc card" href="/book/#book"><h3>${esc(t.name)}</h3><p>${esc(t.description || "")}</p><span class="svc-price">${setPrice(t, c.config, "from ")}</span></a>`).join("")}</div>
 </div></section>` : ""}
 
 ${shopPicks.length && shows(c, "shop") ? `<section class="section"><div class="wrap">
