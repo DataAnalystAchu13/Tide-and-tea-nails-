@@ -421,6 +421,10 @@ function stars(n) {
   return `<span class="stars" aria-label="${k} out of 5">${'<svg aria-hidden="true"><use href="#i-star"/></svg>'.repeat(k)}</span>`;
 }
 
+// WhatsApp reviews (rating 0) are translated and carry changed names, so the site says so.
+const reviewNote = (list) => list.some((r) => !(Number(r.rating) > 0))
+  ? `<p class="rev-note">Real WhatsApp reviews, translated to English. Names changed for privacy.</p>` : "";
+
 function reviewCard(r) {
   return `<figure class="review card">
   ${Number(r.rating) > 0 ? stars(r.rating) : `<span class="wa-tag">From WhatsApp</span>`}
@@ -536,6 +540,7 @@ ${shopPicks.length && shows(c, "shop") ? `<section class="section"><div class="w
 ${(showReviews.length || (c.site.reviewShots || []).length) && shows(c, "reviews") ? `<section class="section"><div class="wrap">
   <div class="sec-head"><h2>${rich(tx(c, "home.reviewsTitle"))}</h2><a class="more" href="/reviews/">${esc(tx(c, "home.reviewsLink"))}</a></div>
   <div class="review-grid">${showReviews.map(reviewCard).join("")}</div>
+  ${reviewNote(showReviews)}
   ${waShots(c)}
   ${k.googleReviewUrl ? `<p class="center"><a class="btn btn-quiet" href="${esc(k.googleReviewUrl)}" rel="noopener" target="_blank">Read our Google reviews</a></p>` : ""}
 </div></section>` : ""}
@@ -765,7 +770,7 @@ export function reviews(c) {
   const k = c.site.contact;
   const body = `${pageHead(tx(c, "pages.reviews.eyebrow"), tx(c, "pages.reviews.title"), tx(c, "pages.reviews.text"), k.googleReviewUrl ? `<div class="hero-cta"><a class="btn btn-pink" href="${esc(k.googleReviewUrl)}" rel="noopener" target="_blank">Review us on Google</a></div>` : "")}
 <section class="section"><div class="wrap">
-  ${c.reviews.length ? `<div class="review-grid">${c.reviews.map(reviewCard).join("")}</div>` : (c.site.reviewShots || []).length ? "" : `<div class="empty card"><svg class="bunny" aria-hidden="true"><use href="#bunny"/></svg><p>Reviews are on their way.</p></div>`}
+  ${c.reviews.length ? `<div class="review-grid">${c.reviews.map(reviewCard).join("")}</div>${reviewNote(c.reviews)}` : (c.site.reviewShots || []).length ? "" : `<div class="empty card"><svg class="bunny" aria-hidden="true"><use href="#bunny"/></svg><p>Reviews are on their way.</p></div>`}
   ${waShots(c)}
 </div></section>
 ${VIEWER}`;
