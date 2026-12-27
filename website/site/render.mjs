@@ -196,13 +196,15 @@ function promoBand(c, compact = false) {
 }
 
 /* ---------- Fresh sets: the owner's work, as a page and a moving banner on the home page ---------- */
-/** Photos for the sets page: the owner's own list, or review and product photos until she adds some. */
+/** Photos for the sets page: photos added in the app first, then the sets shipped with the site
+ *  (website/public/work). Review and product photos stand in only if both are empty. */
 export function setPhotos(c) {
-  const own = ((c.site.gallery || {}).images || []).filter(Boolean);
-  if (own.length) return own;
+  const g = c.site.gallery || {};
   const seen = new Set();
-  return [...c.reviews.flatMap((r) => r.images || []), ...c.products.flatMap((p) => (p.images || []).slice(0, 1))]
-    .filter((u) => u && !seen.has(u) && seen.add(u));
+  const uniq = (list) => list.filter((u) => u && !seen.has(u) && seen.add(u));
+  const own = uniq([...(g.images || []), ...(g.starter || [])]);
+  if (own.length) return own;
+  return uniq([...c.reviews.flatMap((r) => r.images || []), ...c.products.flatMap((p) => (p.images || []).slice(0, 1))]);
 }
 
 function setsBanner(c) {
