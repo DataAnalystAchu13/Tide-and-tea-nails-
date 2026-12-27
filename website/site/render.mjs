@@ -16,6 +16,7 @@ const NAV = [
   ["/book/#book", "Book"],
   ["/services/", "Services"],
   ["/shop/", "Shop"],
+  ["/sets/", "Fresh sets"],
   ["/reviews/", "Reviews"],
   ["/blog/", "Blog"],
   ["/about/", "About"],
@@ -192,6 +193,45 @@ function promoBand(c, compact = false) {
     </div>
   </div>
 </div></section>`;
+}
+
+/* ---------- Fresh sets: the owner's work, as a page and a moving banner on the home page ---------- */
+/** Photos for the sets page: the owner's own list, or review and product photos until she adds some. */
+export function setPhotos(c) {
+  const own = ((c.site.gallery || {}).images || []).filter(Boolean);
+  if (own.length) return own;
+  const seen = new Set();
+  return [...c.reviews.flatMap((r) => r.images || []), ...c.products.flatMap((p) => (p.images || []).slice(0, 1))]
+    .filter((u) => u && !seen.has(u) && seen.add(u));
+}
+
+function setsBanner(c) {
+  const g = c.site.gallery || {};
+  const pics = setPhotos(c);
+  if (g.showOnHome === false || pics.length < 3) return "";
+  const row = pics.slice(0, 12);
+  const tiles = (hidden) => row.map((u, i) => `<a class="set-tile" href="/sets/#set-${i + 1}"${hidden ? ' aria-hidden="true" tabindex="-1"' : ""}>${img(u, hidden ? "" : `Nail set ${i + 1} by ${c.site.brand.name}`)}</a>`).join("");
+  return `<section class="sets-banner">
+  <div class="wrap sec-head"><h2>${rich(g.title || "Fresh *sets*")}</h2><a class="more" href="/sets/">${esc(g.link || "See every set")}</a></div>
+  <div class="sets-reel"><div class="sets-track">${tiles(false)}${tiles(true)}</div></div>
+</section>`;
+}
+
+export function sets(c) {
+  const g = c.site.gallery || {};
+  const pics = setPhotos(c);
+  const body = `${pageHead(g.eyebrow || "Our work", g.pageTitle || "Fresh *sets*", g.text || "Real sets we've done for clients across Chennai and Chengalpattu. Tap one to see it big, then book yours.", `<div class="hero-cta"><a class="btn btn-pink" href="/book/#book">Book a set like these</a></div>`)}
+<section class="section"><div class="wrap">
+  ${pics.length ? `<div class="sets-grid">${pics.map((u, i) => `<button type="button" class="set-pic" id="set-${i + 1}" data-full="${esc(u)}" aria-label="Open set ${i + 1}">${img(u, `Nail set ${i + 1} by ${c.site.brand.name}`)}</button>`).join("")}</div>`
+    : `<div class="empty card"><svg class="bunny" aria-hidden="true"><use href="#bunny"/></svg><p>New sets are on their way.</p></div>`}
+  <p class="center sets-cta"><a class="btn btn-primary" href="/book/#book">Book your set</a></p>
+</div></section>
+<dialog class="set-view" aria-label="Nail set"><img alt=""><button type="button" class="icon-x" data-close aria-label="Close">×</button></dialog>
+${followBand(c)}`;
+  return {
+    path: "/sets/",
+    html: layout(c, { path: "/sets/", title: `Nail Sets by ${c.site.brand.name}, Chennai`, description: `Nail extension and nail art sets done by ${c.site.brand.name} at home across ${serviceArea(c)}.`, ogImage: pics[0] && !pics[0].startsWith("data:") ? pics[0] : "", body, jsonld: [crumbs(c, [["Home", "/"], ["Fresh sets", "/sets/"]])] }),
+  };
 }
 
 /* ---------- layout ---------- */
@@ -466,6 +506,7 @@ export function home(c, now) {
   </div>
 </section>
 ${promoBand(c)}
+${setsBanner(c)}
 ${shows(c, "services") ? `<section class="section"><div class="wrap">
   <div class="sec-head"><h2>${rich(tx(c, "home.servicesTitle"))}</h2><a class="more" href="/services/">${esc(tx(c, "home.servicesLink"))}</a></div>
   <div class="svc-grid">${c.config.extensionTypes.slice(0, 6).map((t) => `<a class="svc card" href="/book/#book"><h3>${esc(t.name)}</h3><p>${esc(t.description || "")}</p><span class="svc-price">${setPrice(t, c.config, "from ")}</span></a>`).join("")}</div>

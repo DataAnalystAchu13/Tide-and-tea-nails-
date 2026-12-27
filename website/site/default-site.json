@@ -46,6 +46,15 @@
     "couponNote": "",
     "seconds": 3
   },
+  "gallery": {
+    "showOnHome": true,
+    "title": "Fresh *sets*",
+    "link": "See every set",
+    "eyebrow": "Our work",
+    "pageTitle": "Fresh *sets*",
+    "text": "Real sets we've done for clients across Chennai and Chengalpattu. Tap one to see it big, then book yours.",
+    "images": []
+  },
   "promo": {
     "enabled": true,
     "badge": "New Year offer",

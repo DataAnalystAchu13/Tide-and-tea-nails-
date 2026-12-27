@@ -28,6 +28,17 @@ document.addEventListener("click", async (e) => {
   if (t) { t.textContent = `${code} copied`; t.hidden = false; setTimeout(() => (t.hidden = true), 2400); }
 });
 
+// Fresh sets page: tap a photo to see it big.
+const viewer = $(".set-view");
+if (viewer && viewer.showModal) {
+  const pic = viewer.querySelector("img");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-full]");
+    if (b) { pic.src = b.dataset.full; pic.alt = b.querySelector("img")?.alt || ""; viewer.showModal(); return; }
+    if (e.target === viewer || e.target.closest("[data-close]")) viewer.close();
+  });
+}
+
 const menu = $(".menu");
 if (menu) {
   document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });

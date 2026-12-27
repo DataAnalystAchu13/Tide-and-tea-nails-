@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Straighten
@@ -120,6 +121,22 @@ val SITE_PAGES = listOf(
             F.Color("theme.accent", "Accent on the dark header", listOf("#ffffff", "#f4b3cb", "#e9d8f7", "#c9a35e", "#f3e3c3"), "Buttons and script words on the dark top section"),
             F.Color("theme.background", "Page background", listOf("#ffffff", "#faf7f4", "#f7f2fb", "#f6f3ef"), "Behind the cards on every page"),
             F.Note("Auto uses the standard Tide & Tea colours. Publish to see changes on the site."),
+        )),
+    )),
+    EditPage("gallery", "Fresh sets", "Photos of your work: a page and a home banner", Icons.Outlined.PhotoLibrary, false, listOf(
+        FormSection("Your sets", listOf(
+            F.Images("gallery.images", "Photos of sets you've done (newest first)", max = 40),
+            F.Note("Until you add photos here, the page uses photos from reviews and press-ons. Drag to reorder; the first 12 scroll across the home page."),
+        )),
+        FormSection("Home page banner", listOf(
+            F.Bool("gallery.showOnHome", "Show the moving banner on the home page", default = true),
+            F.Text("gallery.title", "Heading", hint = "Fresh *sets*"),
+            F.Text("gallery.link", "Link text", hint = "See every set"),
+        )),
+        FormSection("Sets page", listOf(
+            F.Text("gallery.eyebrow", "Small line", hint = "Our work"),
+            F.Text("gallery.pageTitle", "Heading", hint = "Fresh *sets*"),
+            F.Text("gallery.text", "Intro", lines = 2),
         )),
     )),
     EditPage("about", "About me", "Your photo, your story and sign-off", Icons.Outlined.Badge, false, listOf(

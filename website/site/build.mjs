@@ -40,6 +40,7 @@ export async function build({ quiet = false } = {}) {
     R.book(c, bookPartial),
     R.services(c),
     R.shop(c, now),
+    R.sets(c),
     ...c.products.map((p) => ({ ...R.product(c, p, now), lastmod: String(p.updatedAt || "").slice(0, 10) || undefined })),
     { ...R.cart(c), noindex: true },
     { ...R.orders(c), noindex: true },
