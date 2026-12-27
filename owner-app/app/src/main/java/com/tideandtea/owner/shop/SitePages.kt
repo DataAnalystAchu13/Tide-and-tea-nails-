@@ -39,6 +39,17 @@ val SITE_PAGES = listOf(
             F.Text("home.text", "Intro", lines = 3),
             F.Image("home.heroImage", "Hero photo"),
         )),
+        FormSection("Offer (New Year poster)", listOf(
+            F.Bool("promo.enabled", "Show the offer", "Gold strip on every page, a band on the home and booking pages", default = true),
+            F.Text("promo.code", "Promo code", hint = "NEWYEAR20"),
+            F.Text("promo.badge", "Badge", hint = "New Year offer"),
+            F.Text("promo.percent", "Badge amount", hint = "20% off"),
+            F.Text("promo.title", "Title", hint = "Manicure *Day*"),
+            F.Text("promo.text", "Text", lines = 2, hint = "20% off every booking of ₹2,000 or more."),
+            F.Text("promo.strip", "Strip across the top", hint = "New Year offer: 20% off bookings of ₹2,000+ with code NEWYEAR20"),
+            F.Text("promo.endsAt", "Last day", hint = "2027-01-18"),
+            F.Note("The discount itself comes from the code under Coupons (percent, minimum booking, last day). Keep the two the same. The offer hides itself after the last day."),
+        )),
         FormSection("Offer strip", listOf(
             F.Text("home.offerText", "Message across the top of every page", hint = "Leave empty to hide. A running sale shows here on its own."),
         )),
@@ -212,7 +223,7 @@ val SITE_PAGES = listOf(
 val PRICE_PAGES = listOf(
     EditPage("services", "Services and prices", "Extensions, lengths, add-ons", Icons.Outlined.Palette, true, listOf(
         FormSection("Extension types", listOf(
-            F.Rows("extensionTypes", "Extensions", listOf(Col("name", "Name"), Col("price", "Price", num = true, prefix = "₹ "), Col("description", "Short description", lines = 2)), add = "Add an extension", idFromName = true),
+            F.Rows("extensionTypes", "Extensions", listOf(Col("name", "Name"), Col("price", "Price (0 = artist tells the price)", num = true, prefix = "₹ "), Col("description", "Short description", lines = 2)), add = "Add an extension", idFromName = true),
         )),
         FormSection("Lengths", listOf(
             F.Rows("lengths", "Lengths", listOf(Col("name", "Name"), Col("price", "Extra charge (0 = included)", num = true, prefix = "₹ ")), add = "Add a length", idFromName = true),
@@ -220,6 +231,10 @@ val PRICE_PAGES = listOf(
         FormSection("Shapes", listOf(F.Words("shapes", "Shapes", "Almond, Coffin, Square, Oval, Stiletto"))),
         FormSection("Add-ons", listOf(
             F.Rows("addOns", "Add-ons", listOf(Col("name", "Name"), Col("price", "Price (0 = price varies)", num = true, prefix = "₹ ")), add = "Add an add-on", idFromName = true),
+        )),
+        FormSection("Showing prices", listOf(
+            F.Bool("showPrices", "Show prices on the website", "Off: clients see \"Our artist will tell you the price directly\" and you set the price when you approve", default = true),
+            F.Note("With prices on, the total changes with what the client picks. A set or add-on with price 0 shows \"Artist quotes\"."),
         )),
         FormSection("Payment", listOf(
             F.Num("advancePercent", "Advance to confirm a booking", hint = "30", prefix = "% "),

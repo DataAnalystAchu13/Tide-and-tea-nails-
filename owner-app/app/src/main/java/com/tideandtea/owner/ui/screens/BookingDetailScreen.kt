@@ -188,7 +188,8 @@ fun BookingDetailScreen(
 
             item {
                 Section("Price") {
-                    InfoRow(b.extension?.name ?: "Extension", money(b.price.base))
+                    if (b.price.quoteOnly) InfoRow("Price", "You set it (prices hidden or no fixed price)")
+                    else InfoRow(b.extension?.name ?: "Extension", money(b.price.base))
                     if (b.price.length > 0) InfoRow("Length", money(b.price.length))
                     if (b.price.addOns > 0) InfoRow("Add-ons", money(b.price.addOns))
                     val varies = b.addOns.filter { it.price <= 0 }
@@ -198,8 +199,9 @@ fun BookingDetailScreen(
                         b.price.travel > 0 -> money(b.price.travel)
                         else -> "To confirm"
                     })
+                    if (b.price.coupon.isNotBlank()) InfoRow("Promo code", b.price.coupon + if (b.price.discount > 0) " · −${money(b.price.discount)}" else " · not applied yet", valueColor = PinkDeep)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                    InfoRow("Total", money(b.price.total), strong = true)
+                    InfoRow("Total", b.price.label, strong = true)
                     InfoRow("Advance", money(b.price.advance), strong = true, valueColor = PinkDeep)
                 }
             }
@@ -258,9 +260,19 @@ private fun Actions(b: Booking, vm: OwnerViewModel) {
             var advance by rememberSaveable(b.id) { mutableStateOf(b.price.advance.toString()) }
             var note by rememberSaveable(b.id) { mutableStateOf("") }
             Section("Review") {
-                Text("The client sees the UPI QR right after booking and may pay before you look. Adjust the price if needed (travel, \"price varies\" add-ons), add a note, then approve. If they've paid, you'll see it here.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (b.price.quoteOnly) "This client asked for your price. Look at the inspo, type the total and advance, add a note, then approve. They pay the advance after that."
+                    else "The client sees the UPI QR right after booking and may pay before you look. Adjust the price if needed (travel, \"price varies\" add-ons), add a note, then approve. If they've paid, you'll see it here.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (b.price.coupon.isNotBlank() && b.price.discount <= 0) Text(
+                    "They used code ${b.price.coupon}. Take its discount off the total if the set qualifies (NEWYEAR20: 20% off ₹2,000 or more).",
+                    style = MaterialTheme.typography.bodySmall, color = PinkDeep)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(total, { total = it.filter(Char::isDigit) }, label = { Text("Total ₹") }, singleLine = true,
+                    OutlinedTextField(total, { v ->
+                        total = v.filter(Char::isDigit)
+                        // Quote-only requests start at 0: suggest a 30% advance as she types the total.
+                        if (b.price.quoteOnly && b.price.advance <= 0) advance = ((((total.toIntOrNull() ?: 0) * 30 + 999) / 1000) * 10).toString()
+                    }, label = { Text("Total ₹") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                     OutlinedTextField(advance, { advance = it.filter(Char::isDigit) }, label = { Text("Advance ₹") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))

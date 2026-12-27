@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, mergeConfig, quote, distanceKm, travelByDistance, addOnPrice, priceListHtml } from "./defaults.js";
+import { DEFAULT_CONFIG, mergeConfig, quote, distanceKm, travelByDistance, addOnPrice, setPrice, showsPrices, ARTIST_QUOTES, priceListHtml } from "./defaults.js";
 
 const SETTINGS = window.TIDE_SETTINGS || {};
 const SB_URL = String(SETTINGS.SUPABASE_URL || "").replace(/\/+$/, "");
@@ -13,6 +13,11 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 let cfg = mergeConfig(null);
 const money = (n) => `${cfg.currency}${Number(n || 0).toLocaleString("en-IN")}`;
+/** The promo code the client applied (checked with the server), or null. */
+let coupon = null;
+const Q = () => quote(cfg, draft, coupon);
+/** "₹1,840", "₹1,840+" when some picks are priced on approval, or "Artist quotes". */
+const totalText = (q) => (q.quoteOnly ? "Artist quotes" : money(q.total) + (q.unpriced.length ? "+" : ""));
 
 /* ------------------------------------------------------------------ */
 /* Backend: Supabase when configured, a browser-only stand-in otherwise */
@@ -103,6 +108,9 @@ async function supabaseBackend() {
     async submitPayment(id, ref) {
       must(await sb.rpc("submit_payment", { p_booking_id: id, p_ref: ref }));
     },
+    async checkCoupon(code) {
+      return must(await sb.rpc("booking_coupon", { p_code: code })) || null;
+    },
     async cancelBooking(id) {
       return must(await sb.rpc("cancel_booking", { p_booking_id: id }));
     },
@@ -134,6 +142,9 @@ function previewBackend() {
     },
     async create(id, data) { write([{ ...data, id, status: "requested", createdAt: Date.now() }, ...read()]); },
     async submitPayment(id, ref) { patch(id, { status: "payment_submitted", paymentRef: ref }); },
+    async checkCoupon(code) {
+      return code === "NEWYEAR20" ? { code, type: "percent", value: 20, minOrder: 2000, maxDiscount: 0, expiresAt: "2027-01-18" } : null;
+    },
     async cancelBooking(id) {
       const b = read().find((x) => x.id === id); if (!b) throw new Error("Booking not found");
       const paid = ["payment_submitted", "confirmed"].includes(b.status);
@@ -185,7 +196,7 @@ function freshDraft() {
     date: "", slot: "",
     mode: "home", lat: null, lng: null, address: "", distanceKm: null,
     inspo: [], natural: [],
-    name: "", phone: "", from: "", instagram: "", notes: "",
+    name: "", phone: "", from: "", instagram: "", notes: "", promo: "",
   };
 }
 
@@ -240,8 +251,10 @@ function renderStepper() {
 }
 
 function updateTotal() {
-  const q = quote(cfg, draft);
-  $("#runningTotal").textContent = money(q.total);
+  const q = Q();
+  $("#runningTotal").textContent = totalText(q);
+  const s = $("#sumBox"); if (s) s.innerHTML = summaryRows(q);
+  const m = $("#promoMsg"); if (m) m.innerHTML = promoMsg(q);
 }
 
 function renderStep() {
@@ -260,7 +273,7 @@ function renderStep() {
 /** One line recap of what's chosen so far, shown above later steps. */
 function recap() {
   const bits = [draft.extension?.name, draft.length?.name, draft.shape, draft.date && `${prettyDate(draft.date)}${draft.slot ? ", " + slotLabel(draft.slot) : ""}`].filter(Boolean);
-  return bits.length ? `<p class="recap"><span>${bits.map(esc).join(" · ")}</span><b>${money(quote(cfg, draft).total)}</b></p>` : "";
+  return bits.length ? `<p class="recap"><span>${bits.map(esc).join(" · ")}</span><b>${totalText(Q())}</b></p>` : "";
 }
 
 function stepSet() {
@@ -274,14 +287,14 @@ function stepSet() {
     <div class="choice-grid">
       ${cfg.extensionTypes.map((t) => `
       <label class="choice"><input type="radio" name="ext" value="${esc(t.id)}" ${draft.extension?.id === t.id ? "checked" : ""}>
-        <span class="box"><span class="row"><b>${esc(t.name)}</b><span class="price">${money(t.price)}</span></span><small>${esc(t.description || "")}</small></span>
+        <span class="box"><span class="row"><b>${esc(t.name)}</b><span class="price">${setPrice(t, cfg)}</span></span><small>${esc(t.description || "")}</small></span>
       </label>`).join("")}
     </div>
   </div>
   <div class="group">
-    <span class="label">Length ${cfg.lengths.every((l) => !l.price) ? `<span class="opt">(all lengths included)</span>` : ""}</span>
+    <span class="label">Length ${cfg.lengths.every((l) => !l.price) && showsPrices(cfg) ? `<span class="opt">(all lengths included)</span>` : ""}</span>
     <div class="chips">${cfg.lengths.map((l) => `
-      <label class="chip"><input type="radio" name="len" value="${esc(l.id)}" ${draft.length?.id === l.id ? "checked" : ""}><span>${esc(l.name)}${l.price ? ` <i>+${money(l.price)}</i>` : ""}</span></label>`).join("")}
+      <label class="chip"><input type="radio" name="len" value="${esc(l.id)}" ${draft.length?.id === l.id ? "checked" : ""}><span>${esc(l.name)}${l.price && showsPrices(cfg) ? ` <i>+${money(l.price)}</i>` : ""}</span></label>`).join("")}
     </div>
   </div>
   <details class="extra" ${extras ? "open" : ""}>
@@ -295,7 +308,7 @@ function stepSet() {
   <div class="group">
     <span class="label">Add-ons</span>
     <div class="chips">${cfg.addOns.map((a) => `
-      <label class="chip"><input type="checkbox" name="addon" value="${esc(a.id)}" ${draft.addOns.some((x) => x.id === a.id) ? "checked" : ""}><span>${esc(a.name)} <i>${addOnPrice(a).replace("Price varies", "price varies")}</i></span></label>`).join("")}
+      <label class="chip"><input type="checkbox" name="addon" value="${esc(a.id)}" ${draft.addOns.some((x) => x.id === a.id) ? "checked" : ""}><span>${esc(a.name)} <i>${addOnPrice(a, cfg).replace("Price varies", "price varies")}</i></span></label>`).join("")}
     </div>
   </div>
   </details>`;
@@ -584,8 +597,7 @@ function useGps() {
 }
 
 function stepFinish() {
-  const q = quote(cfg, draft);
-  const row = (k, v) => `<div class="sumrow"><span>${k}</span><span>${v}</span></div>`;
+  const q = Q();
   const extras = Boolean(draft.natural.length || draft.instagram || draft.notes);
   return `
   <h3 class="step-title">Your inspo and number</h3>
@@ -613,15 +625,64 @@ function stepFinish() {
       <div class="field wide"><label for="notes">Anything else?</label><textarea id="notes" placeholder="Allergies, nail concerns, occasion…">${esc(draft.notes)}</textarea></div>
     </div>
   </details>
-  <div class="summary" aria-label="Price estimate">
-    ${row(esc(draft.extension?.name || ""), money(q.base))}
+  <div class="group promo">
+    <label class="label" for="promo">Promo code <span class="opt">(optional)</span></label>
+    <div class="promo-row"><input id="promo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. NEWYEAR20" value="${esc(draft.promo)}">
+      <button type="button" class="btn btn-quiet btn-sm" id="promoBtn">Apply</button></div>
+    <p class="promo-msg" id="promoMsg" aria-live="polite">${promoMsg(q)}</p>
+  </div>
+  <div class="summary" aria-label="Price estimate" id="sumBox">${summaryRows(q)}</div>`;
+}
+
+function summaryRows(q) {
+  const row = (k, v, cls = "") => `<div class="sumrow ${cls}"><span>${k}</span><span>${v}</span></div>`;
+  const when = row(`${esc(prettyDate(draft.date))} · ${esc(slotLabel(draft.slot || "00:00"))}`, draft.mode === "home" ? "Home visit" : "Studio");
+  if (q.quoteOnly) {
+    return `${row(esc(draft.extension?.name || "Your set"), "artist quotes")}
+    ${draft.addOns.map((a) => row(esc(a.name), "artist quotes")).join("")}
+    <div class="sumrow total"><span>Price</span><span>Artist quotes</span></div>
+    <p class="quote-msg">${esc(ARTIST_QUOTES)} on WhatsApp after seeing your inspo.${q.coupon ? ` Your code ${esc(q.coupon)} is saved with the request.` : ""} You pay the advance once the price is set.</p>
+    ${when}`;
+  }
+  return `${row(esc(draft.extension?.name || ""), money(q.base))}
     ${draft.length ? row(`${esc(draft.length.name)} length`, q.length ? money(q.length) : "included") : ""}
-    ${draft.addOns.map((a) => row(esc(a.name), Number(a.price) > 0 ? money(a.price) : "price on approval")).join("")}
+    ${draft.addOns.map((a) => row(esc(a.name), Number(a.price) > 0 ? money(a.price) : "artist quotes")).join("")}
     ${row(draft.mode === "home" ? "Travel" : "Studio visit", draft.mode !== "home" ? "free" : travelByDistance(cfg) ? (q.travel ? money(q.travel) : "free") : "confirmed by owner")}
-    <div class="sumrow total"><span>Estimated total</span><span>${money(q.total)}</span></div>
-    <div class="sumrow adv"><span>Advance after approval (${cfg.advancePercent}%)</span><span>${money(q.advance)}</span></div>
-    <div class="sumrow"><span>${esc(prettyDate(draft.date))} · ${esc(slotLabel(draft.slot || "00:00"))}</span><span>${draft.mode === "home" ? "Home visit" : "Studio"}</span></div>
-  </div>`;
+    ${q.discount ? row(`Promo ${esc(q.coupon)}`, `−${money(q.discount)}`, "disc") : ""}
+    <div class="sumrow total"><span>Estimated total</span><span>${totalText(q)}</span></div>
+    ${q.unpriced.length ? `<p class="quote-msg">${esc(q.unpriced.join(", "))}: our artist will tell you the price directly.</p>` : ""}
+    <div class="sumrow adv"><span>Advance to hold your slot (${cfg.advancePercent}%)</span><span>${money(q.advance)}</span></div>
+    ${when}`;
+}
+
+/** The line under the promo box: applied, needs a bigger set, or nothing. */
+function promoMsg(q) {
+  if (!coupon) return "";
+  const min = Number(coupon.minOrder) || 0;
+  const what = coupon.type === "flat" ? `${money(coupon.value)} off` : `${coupon.value}% off`;
+  if (q.quoteOnly) return `<b>${esc(coupon.code)}</b> saved: ${what}${min ? ` sets of ${money(min)} or more` : ""}, applied when our artist sets your price.`;
+  if (q.discount) return `<b>${esc(coupon.code)}</b> applied: you save ${money(q.discount)}.`;
+  return `<b>${esc(coupon.code)}</b> gives ${what} on bookings of ${money(min)} or more. Your set is ${money(q.subtotal)} right now.`;
+}
+
+async function applyPromo(silent = false) {
+  const el = $("#promo");
+  const code = String(el ? el.value : draft.promo).toUpperCase().replace(/\s+/g, "");
+  draft.promo = code; if (el) el.value = code;
+  if (!code) { coupon = null; updateTotal(); saveDraft(); return; }
+  if (!backend) return;
+  try {
+    coupon = await backend.checkCoupon(code);
+  } catch (e) { console.warn(e); coupon = null; }
+  if (!coupon) {
+    const msg = "That code isn't valid or has expired.";
+    if (!silent) toast(msg);
+    if (silent) draft.promo = "";
+    updateTotal(); saveDraft();
+    const m = $("#promoMsg"); if (m && !silent) m.textContent = msg;
+    return;
+  }
+  updateTotal(); saveDraft();
 }
 
 function renderThumbs() {
@@ -717,7 +778,8 @@ async function submit() {
       return { kind: p.kind, url: await backend.upload(id, `${p.kind}_${p.i + 1}.${ext}`, blob, (f) => { progress[n] = f; tick(); }) };
     }));
     text.textContent = "Sending your request…";
-    const q = quote(cfg, draft);
+    if (($("#promo")?.value || "").trim().toUpperCase().replace(/\s+/g, "") !== (coupon?.code || "")) await applyPromo(true);
+    const q = Q();
     await backend.create(id, {
       name: draft.name, phone: draft.phone, from: draft.from, instagram: draft.instagram, notes: draft.notes,
       extension: draft.extension, length: draft.length, shape: draft.shape, addOns: draft.addOns,
@@ -731,7 +793,7 @@ async function submit() {
     bar.style.width = "100%";
     draft.inspo.concat(draft.natural).forEach((p) => URL.revokeObjectURL(p.url));
     const sent = { ...draft, q };
-    draft = freshDraft(); step = 0;
+    draft = freshDraft(); step = 0; coupon = null;
     try { sessionStorage.removeItem("tide.draft"); } catch {}
     showSuccess(sent, id);
   } catch (err) {
@@ -749,7 +811,9 @@ function showSuccess(sent, id) {
   <div class="success">
     <svg class="bunny bunny-hop" aria-hidden="true"><use href="#bunny"/></svg>
     <h3 class="step-title">Request sent! One last thing</h3>
-    <p>Thank you, ${esc(sent.name)}. Pay the advance now to hold ${esc(prettyDate(sent.date))} at ${esc(slotLabel(sent.slot))} for you. We'll check your inspo and confirm on WhatsApp.</p>
+    <p>${sent.q.quoteOnly
+      ? `Thank you, ${esc(sent.name)}. Our artist will look at your inspo and message you the price for ${esc(prettyDate(sent.date))} at ${esc(slotLabel(sent.slot))} on WhatsApp. You can pay the advance under My bookings once it's set.`
+      : `Thank you, ${esc(sent.name)}. Pay the advance now to hold ${esc(prettyDate(sent.date))} at ${esc(slotLabel(sent.slot))} for you. We'll check your inspo and confirm on WhatsApp.`}</p>
     ${payBlock({ id, status: "requested", price: sent.q })}
     <a class="btn btn-quiet" href="#mine">See my bookings</a>
     ${cancelBtn({ id, status: "requested", date: sent.date, slot: sent.slot })}
@@ -833,6 +897,9 @@ function waLink(b) {
 /** UPI QR, pay button and the box for the transaction ID. Works for 'requested' and 'approved'. */
 function payBlock(b) {
   const price = b.price || {};
+  if (!(Number(price.advance) > 0)) {
+    return `<div class="note">${esc(ARTIST_QUOTES)} on WhatsApp after seeing your inspo. You'll pay the advance here once the price is set.</div>`;
+  }
   const approved = b.status === "approved";
   return `
   <div class="pay">
@@ -902,7 +969,7 @@ function renderMine(list) {
     return `
     <article class="card mybk">
       <div class="mybk-top"><h3>${esc(b.extension?.name || "Nail set")}${b.length ? ` · ${esc(b.length.name)}` : ""}</h3><span class="pill st-${esc(st)}">${esc(STATUS[st] || st)}</span></div>
-      <div class="meta"><span>${esc(prettyDate(b.date))} at ${esc(b.slot)}</span><span>${b.serviceMode === "home" ? "Home visit" : "Studio visit"}</span><span>Total ${money(price.total)}</span></div>
+      <div class="meta"><span>${esc(prettyDate(b.date))} at ${esc(b.slot)}</span><span>${b.serviceMode === "home" ? "Home visit" : "Studio visit"}</span><span>${price.quoteOnly && !Number(price.total) ? "Price: artist quotes" : `Total ${money(price.total)}`}${price.coupon ? ` · ${esc(price.coupon)}` : ""}</span></div>
       ${note}${action}${chatBtn}${cancelBtn(b)}${demo}
     </article>`;
   }).join("");
@@ -943,6 +1010,7 @@ function bind() {
     hideError(); updateTotal(); saveDraft();
   });
   form.addEventListener("input", (e) => { if (e.target.id === "address") draft.address = e.target.value; });
+  form.addEventListener("keydown", (e) => { if (e.target.id === "promo" && e.key === "Enter") { e.preventDefault(); applyPromo(); } });
   form.addEventListener("click", (e) => {
     const rm = e.target.closest("[data-remove]");
     if (rm) {
@@ -951,6 +1019,7 @@ function bind() {
       renderThumbs();
     }
     if (e.target.closest("#gpsBtn")) useGps();
+    if (e.target.closest("#promoBtn")) applyPromo();
   });
   form.addEventListener("dragover", (e) => { const d = e.target.closest(".drop"); if (d) { e.preventDefault(); d.classList.add("drag"); } });
   form.addEventListener("dragleave", (e) => { const d = e.target.closest(".drop"); if (d) d.classList.remove("drag"); });
@@ -964,6 +1033,13 @@ function bind() {
     if (cx) { e.preventDefault(); cancelBooking(cx); return; }
     const c = e.target.closest("[data-copy]");
     if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast("UPI ID copied"); } catch { toast(c.dataset.copy); } }
+    const cc = e.target.closest("[data-copy-code]");
+    if (cc) {
+      draft.promo = cc.dataset.copyCode; const box = $("#promo"); if (box) box.value = draft.promo;
+      await applyPromo(true);
+      toast(coupon ? `${coupon.code} added. You'll see the discount on the last step.` : `${draft.promo || cc.dataset.copyCode} copied`);
+      return;
+    }
     const d = e.target.closest("[data-demo-approve]");
     if (d && backend.demoApprove) backend.demoApprove(d.dataset.demoApprove);
   });
@@ -977,12 +1053,15 @@ async function boot() {
   $("#previewBanner").hidden = !PREVIEW;
   loadDraft();
   // Arriving from a "book this set" link (e.g. the shop's Custom press-on card): pick that set and start at step 1.
-  const want = new URLSearchParams(location.search).get("set");
+  const params = new URLSearchParams(location.search);
+  const promo = (params.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 30);
+  if (promo) { draft.promo = promo; saveDraft(); }
+  const want = params.get("set");
   if (want) {
     const t = cfg.extensionTypes.find((x) => x.id === want);
     if (t) { draft.extension = t; step = 0; saveDraft(); }
-    history.replaceState(null, "", location.pathname + location.hash);
   }
+  if (want || promo) history.replaceState(null, "", location.pathname + location.hash);
   bind();
   renderPrices();
   renderStep();
@@ -1004,6 +1083,7 @@ async function boot() {
     if (step !== 2 && step !== 3) renderStep(); else updateTotal();
   });
   backend.watchMine(renderMine);
+  if (draft.promo) applyPromo(true);
   if (step === 1) watchTaken();
   loadMaps(); // warm up in the background so the map step opens instantly
 }

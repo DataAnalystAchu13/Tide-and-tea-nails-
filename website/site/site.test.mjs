@@ -63,3 +63,22 @@ test("blank texts fall back to defaults, hidden sections disappear", async () =>
   assert.ok(h.includes('tt.splash'), "splash shows once per visit");
   assert.ok(h.includes("Pay advance"));
 });
+
+test("booking quote: promo code, minimum order, artist-quoted sets and hidden prices", async () => {
+  const { quote, mergeConfig, priceListHtml } = await import("../public/defaults.js");
+  const cfg = mergeConfig(null);
+  const code = { code: "NEWYEAR20", type: "percent", value: 20, minOrder: 2000 };
+  const poly = { id: "polygel", name: "PolyGel", price: 2000 };
+  const q = quote(cfg, { extension: poly, addOns: [{ name: "French", price: 300 }], mode: "studio" }, code);
+  assert.equal(q.subtotal, 2300); assert.equal(q.discount, 460); assert.equal(q.total, 1840); assert.equal(q.advance, 560);
+  const small = quote(cfg, { extension: { id: "s", name: "Soft gel", price: 1500 }, addOns: [], mode: "studio" }, code);
+  assert.equal(small.discount, 0); assert.equal(small.total, 1500);
+  const art = quote(cfg, { extension: poly, addOns: [{ name: "Art", price: 0 }], mode: "studio" });
+  assert.deepEqual(art.unpriced, ["Art"]);
+  const free = quote(cfg, { extension: { id: "x", name: "Custom", price: 0 }, addOns: [], mode: "studio" }, code);
+  assert.equal(free.quoteOnly, true); assert.equal(free.total, 0); assert.equal(free.coupon, "NEWYEAR20");
+  const hidden = mergeConfig({ showPrices: false });
+  assert.equal(quote(hidden, { extension: poly, addOns: [], mode: "studio" }).quoteOnly, true);
+  const html = priceListHtml(hidden);
+  assert.ok(!html.includes("₹1,500") && html.includes("Artist quotes") && html.includes("Our artist will tell you the price directly"));
+});

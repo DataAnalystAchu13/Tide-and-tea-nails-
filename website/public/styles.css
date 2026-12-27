@@ -1119,3 +1119,231 @@ h2 { color: var(--ink); }
   .home-hero .hero-art { width: clamp(150px, 26svh, 230px); }
   .home-hero .hero-grid { gap: clamp(14px, 2.6svh, 28px); }
 }
+
+/* =====================================================================
+   Manicure Day palette (Dec 2026, from the New Year poster): deep magenta
+   and hot pink, glossy liquid shapes, cream lettering, gold accents,
+   sparkles and a hibiscus glow. Replaces the sky palette. Same layout.
+   ===================================================================== */
+:root {
+  --mag-900: #5a062f;
+  --mag-800: #7a0a41;
+  --mag-700: #9c0f53;
+  --mag-600: #c2186b;
+  --hot: #e8287f;
+  --bubble: #ff6fb5;
+  --blush: #fff4f8;
+  --blush-2: #fde4ef;
+  --cream: #fff1e4;
+  --gold: #f4b234;
+  --gold-2: #e0961a;
+  --magenta-sky:
+    radial-gradient(45% 55% at 72% 45%, rgba(255, 92, 170, .55), transparent 70%),
+    radial-gradient(35% 40% at 12% 18%, rgba(255, 130, 195, .35), transparent 70%),
+    radial-gradient(40% 40% at 90% 95%, rgba(255, 80, 160, .35), transparent 70%),
+    linear-gradient(160deg, #a5105a 0%, var(--mag-800) 55%, var(--mag-900) 100%);
+  --gloss: linear-gradient(180deg, #ff7dbd 0%, var(--hot) 48%, #c8146a 100%);
+  --royal: var(--mag-700);
+  --royal-2: var(--mag-600);
+  --plum: var(--mag-900);
+  --ink: #3b0a24;
+  --muted: #84506b;
+  --mist: var(--blush);
+  --lilac: var(--blush-2);
+  --line: #f6cfe0;
+  --pink: #ffb6d9;
+  --pink-deep: var(--mag-600);
+  --lilac-ink: var(--mag-700);
+  --shadow: 0 1px 2px rgba(122, 10, 65, .06), 0 18px 40px -24px rgba(156, 15, 83, .45);
+}
+body { background: var(--blush); color: var(--ink); }
+h2 { color: var(--mag-800); }
+h2 em, .sec-head h2 em { color: var(--hot); }
+
+/* Magenta surfaces with cream type, glossy liquid in the corners and a hibiscus glow */
+.hero, .pagehead, .is-hi {
+  background: url("/liquid.svg") no-repeat left -60px top -70px / 300px auto, var(--magenta-sky);
+  background-color: var(--mag-800); color: var(--cream);
+}
+.hero::before, .pagehead::before {
+  content: ""; position: absolute; pointer-events: none; z-index: 0;
+  right: -70px; bottom: 10px; width: 280px; height: 280px;
+  background: url("/liquid.svg") no-repeat center / contain; transform: rotate(180deg); opacity: .95;
+}
+.home-hero .hero-art::before {
+  content: ""; position: absolute; inset: -22%; z-index: -1; pointer-events: none;
+  background: url("/hibiscus.svg") no-repeat center / contain; opacity: .55; filter: blur(1px);
+}
+.hero h1, .pagehead h1 { color: var(--cream); text-shadow: 0 2px 0 rgba(90, 6, 47, .35); }
+.hero h1 em, .pagehead h1 em {
+  color: #ff8cc8; font-weight: 600;
+  text-shadow: 0 1px 0 #fff, 0 0 18px rgba(255, 150, 205, .75), 0 6px 14px rgba(90, 6, 47, .45);
+}
+.hero .lede, .pagehead .lede { color: #ffe3ef; }
+.hero .eyebrow, .pagehead .eyebrow, .eyebrow { color: var(--gold); }
+.hero-note { color: #ffcfe4; }
+.sp { fill: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .8)); }
+.sp2 { fill: var(--gold); }
+.hero .btn-ghost, .pagehead .btn-ghost { color: var(--cream); box-shadow: inset 0 0 0 2px rgba(255, 241, 228, .6); }
+.hero .btn-ghost:hover, .pagehead .btn-ghost:hover { box-shadow: inset 0 0 0 2px var(--cream); }
+.logo-badge { box-shadow: 0 0 0 10px rgba(255, 182, 217, .35), 0 0 60px rgba(255, 110, 180, .6), 0 30px 60px -30px #2a0016; }
+
+/* Glossy hot-pink buttons, cream type */
+.btn-pink, .hero .btn-pink, .pagehead .btn-pink, .btn-primary {
+  background: var(--gloss); color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(120, 0, 60, .25), 0 10px 22px -12px rgba(200, 20, 106, .9);
+  text-shadow: 0 1px 0 rgba(120, 0, 60, .35);
+}
+.btn-pink:hover, .hero .btn-pink:hover, .pagehead .btn-pink:hover, .btn-primary:hover { background: linear-gradient(180deg, #ff8fc7, #f0388f 50%, #d01a72); }
+.btn-primary:disabled { background: #e6b3cb; box-shadow: none; }
+.btn-quiet { color: var(--mag-700); box-shadow: inset 0 0 0 2px var(--line); }
+.btn-quiet:hover { box-shadow: inset 0 0 0 2px var(--hot); }
+.linkbtn { color: var(--mag-700); }
+
+/* Header: deep magenta glass */
+.site-head { background: rgba(110, 8, 58, .9); -webkit-backdrop-filter: saturate(1.3) blur(14px); backdrop-filter: saturate(1.3) blur(14px);
+  color: var(--cream); box-shadow: 0 1px 0 rgba(255, 182, 217, .25); }
+.site-head .brand { color: var(--cream); }
+.mainnav a { color: #ffe3ef; }
+.mainnav a:hover, .mainnav a[aria-current] { background: rgba(255, 255, 255, .14); color: #fff; }
+.cart-link { color: var(--cream); }
+.cart-link:hover { background: rgba(255, 255, 255, .14); }
+.menu summary span { background: var(--cream); }
+.site-head .cart-count { background: var(--gold); color: var(--mag-900); }
+.site-head .btn-pink, .site-head .btn { background: var(--gloss); color: #fff; }
+
+/* Offer strip: the gold of the poster's badge */
+.offer { background: linear-gradient(90deg, var(--gold-2), var(--gold) 30%, #ffd77a 50%, var(--gold) 70%, var(--gold-2)); color: var(--mag-900); font-weight: 800; }
+.offer a { color: var(--mag-900); }
+.offer svg { fill: var(--mag-900); filter: none; }
+
+/* Cards, tiles and the booking card */
+.card { border-color: var(--line); }
+.svc-grid .svc:nth-child(3n+1) { background: #fff0f6; }
+.svc-grid .svc:nth-child(3n+2) { background: #fff6ec; }
+.svc-grid .svc:nth-child(3n) { background: #fde8f1; }
+@media (max-width: 600px) {
+  .svc-grid .svc:nth-child(3n+1) { background: #fff0f6; }
+  .svc-grid .svc:nth-child(3n+2) { background: #fff6ec; }
+  .svc-grid .svc:nth-child(3n) { background: #fde8f1; }
+}
+.svc-price { color: var(--mag-700); }
+.stepper li.done::before { background: var(--bubble); }
+.stepper li.now::before { background: var(--gloss); }
+.choice:hover .box { border-color: #f29cc4; }
+.choice input:checked + .box { border-color: var(--hot); background: #fff0f7; }
+.chip input:checked + span { background: var(--gloss); border-color: var(--hot); color: #fff; }
+.chip input:checked + span i { color: #ffe3ef; }
+.drop:hover, .drop.drag { background: #fff0f7; border-color: var(--hot); }
+.pay { background: #fff3f8; border-color: var(--line); }
+.badge.sale { background: var(--gold); color: var(--mag-900); }
+.stars svg { fill: var(--gold); }
+.area-chip { border-color: var(--line); }
+.area-chip:hover { border-color: var(--hot); }
+
+/* Instagram band and sheets */
+.igband { background: url("/liquid.svg") no-repeat right -50px top -60px / 200px auto, var(--magenta-sky); color: var(--cream); }
+.igband h2 { color: var(--cream); }
+.igband h2 em { color: #ff9ccf; }
+.igband p { color: #ffe3ef; }
+.igband .btn, .igband .btn-pink { background: var(--cream); color: var(--mag-800); }
+.sheet-head { background: var(--magenta-sky); color: var(--cream); }
+.sheet-head h3 { color: var(--cream); }
+.sheet-head .muted { color: #ffd3e6; }
+.icon-x { background: rgba(255, 255, 255, .2); color: var(--cream); }
+
+/* Footer: the poster's magenta, upside down */
+.site-foot, .foot { background: url("/liquid.svg") no-repeat right -80px bottom -90px / 280px auto, var(--magenta-sky); color: #ffdbea; }
+.foot-name, .site-foot a { color: var(--cream); }
+.foot-tag, .foot .muted, .site-foot .copy { color: #ffc6de; }
+.foot-h, .hero .eyebrow, .pagehead .eyebrow { color: var(--gold); }
+.site-foot .hours li span:last-child { color: var(--cream); }
+
+/* Price list: "Artist quotes" note */
+.quote-note { margin: 0 0 14px; padding: 12px 16px; border-radius: var(--r-md); background: #fff; border: 1px dashed #f29cc4; color: var(--mag-800); font-weight: 700; }
+.plist .amt { color: var(--mag-700); }
+
+/* ---------- New Year offer band: badge, script title, ticket ---------- */
+.promo-sec { padding: 28px 0 8px; }
+.promo-sec.compact { padding: 8px 0 0; }
+.promo-band {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px;
+  padding: 28px 32px; border-radius: var(--r-lg); color: var(--cream);
+  background: var(--magenta-sky); box-shadow: 0 24px 50px -28px rgba(122, 10, 65, .8);
+}
+.promo-band .blob { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 32% 30%, #fff 0 6%, #ffa6d4 22%, var(--hot) 55%, #a5105a 100%); opacity: .9; }
+.promo-band .b1 { width: 120px; height: 120px; left: -40px; bottom: -50px; }
+.promo-band .b2 { width: 26px; height: 26px; left: 30%; top: 14px; }
+.promo-band .b3 { width: 70px; height: 70px; right: 22%; bottom: -36px; }
+.promo-band .sp1 { right: auto; left: 22%; top: 12px; }
+.promo-band .sp2 { right: 30%; bottom: 14px; }
+.promo-band .sp3 { left: auto; right: 6px; top: 8px; }
+.promo-badge {
+  position: relative; display: grid; place-items: center; align-content: center; width: 138px; height: 138px; color: var(--mag-800); text-align: center;
+  background: linear-gradient(160deg, #ffd77a, var(--gold) 50%, var(--gold-2));
+  clip-path: polygon(50% 0, 61% 7%, 74% 4%, 80% 15%, 93% 18%, 93% 31%, 100% 41%, 95% 52%, 100% 63%, 92% 72%, 91% 85%, 79% 87%, 71% 97%, 59% 93%, 50% 100%, 41% 93%, 29% 97%, 21% 87%, 9% 85%, 8% 72%, 0 63%, 5% 52%, 0 41%, 7% 31%, 7% 18%, 20% 15%, 26% 4%, 39% 7%);
+  transform: rotate(-6deg); isolation: isolate;
+}
+.promo-badge small { font: 800 .7rem/1.1 var(--body); text-transform: uppercase; letter-spacing: .04em; max-width: 9em; }
+.promo-badge b { font: 900 2.6rem/1 var(--body); letter-spacing: -.02em; }
+.promo-badge::before { content: ""; position: absolute; inset: 6px; z-index: -1; clip-path: inherit; background: radial-gradient(circle at 50% 40%, #fffaf2, #ffeedd); }
+.promo-copy { min-width: 0; }
+.promo-till { margin: 0 0 2px; font: 800 .8rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.promo-title { font: 600 clamp(2.2rem, 5vw, 3.2rem)/1 var(--display); font-style: italic; color: var(--cream); }
+.promo-title em { font-family: var(--body); font-style: normal; font-weight: 900; color: #ff8cc8; letter-spacing: .02em;
+  text-shadow: 0 1px 0 #fff, 0 0 16px rgba(255, 150, 205, .8), 0 5px 12px rgba(90, 6, 47, .5); }
+.promo-text { margin: 10px 0 16px; color: #ffe3ef; max-width: 36em; }
+.promo-ticket {
+  position: relative; display: grid; justify-items: center; gap: 6px; width: 196px; padding: 18px 16px 14px;
+  background: #fffaf6; color: var(--mag-900); border-radius: 6px; transform: rotate(3deg);
+  box-shadow: 0 14px 30px -14px rgba(40, 0, 20, .7);
+}
+.promo-ticket::before { content: ""; position: absolute; top: -10px; left: 50%; width: 64px; height: 20px; margin-left: -32px; background: rgba(255, 111, 181, .85); transform: rotate(-3deg); }
+.promo-ticket img { border-radius: 50%; }
+.t-label { font: 800 .72rem var(--body); letter-spacing: .1em; text-transform: uppercase; border-top: 1px dashed #d9a3bd; padding-top: 6px; width: 100%; text-align: center; }
+.t-code { -webkit-appearance: none; appearance: none; border: 0; cursor: pointer; min-height: 44px; padding: 4px 14px; border-radius: 999px;
+  background: linear-gradient(180deg, #ff9fcf, #ff6fb5); color: var(--mag-900); font: 900 1.25rem/1 var(--body); letter-spacing: .04em; }
+.t-code:hover { background: linear-gradient(180deg, #ffb2d9, #ff80bf); }
+.t-note { font: 800 .72rem var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--mag-700); }
+.t-bars { width: 80%; height: 22px; background: repeating-linear-gradient(90deg, #2b0a1a 0 2px, transparent 2px 4px, #2b0a1a 4px 5px, transparent 5px 8px); opacity: .85; }
+@media (max-width: 760px) {
+  .promo-band { grid-template-columns: auto 1fr; gap: 16px 18px; padding: 22px 18px; }
+  .promo-badge { width: 100px; height: 100px; }
+  .promo-badge b { font-size: 1.9rem; }
+  .promo-badge small { font-size: .6rem; }
+  .promo-ticket { grid-column: 1 / -1; justify-self: center; transform: rotate(-2deg); width: min(260px, 100%); }
+  .promo-copy .btn { width: 100%; }
+}
+.promo-sec.compact .promo-band { padding: 18px 22px; }
+.promo-sec.compact .promo-title { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.promo-sec.compact .promo-text { margin-bottom: 0; }
+
+/* Booking: promo box, discount row, "artist quotes" note */
+.promo-row { display: flex; gap: 8px; }
+.promo-row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 800; }
+.promo-msg { margin: 6px 0 0; min-height: 1.2em; font-size: .9rem; color: var(--mag-700); }
+.sumrow.disc span:last-child { color: #138a5e; font-weight: 800; }
+.quote-msg { margin: 6px 0; padding: 10px 12px; border-radius: var(--r-sm); background: #fff0f7; color: var(--mag-800); font-size: .9rem; font-weight: 700; }
+
+/* Opening screen in magenta */
+.splash-on .splash { --grape: var(--cream); background: var(--magenta-sky); }
+.splash-on .spl-title, .splash-on .spl-steps b { text-shadow: 0 0 18px rgba(255, 140, 200, .8); }
+.splash-on .spl-title svg { fill: var(--gold); }
+.splash-on .spl-num { background: var(--gloss); color: #fff; }
+.splash-on .spl-progress { background: rgba(255, 182, 217, .35); }
+.splash-on .spl-progress i { background: linear-gradient(90deg, var(--gold-2), var(--gold), #ffe08a); }
+.splash-on .spl-loading { color: var(--gold); }
+.splash-on .spl-sig { color: #ff9ccf; }
+.splash-on .spl-ribbon { stroke: rgba(255, 150, 205, .7); filter: drop-shadow(0 4px 10px rgba(255, 60, 150, .45)); }
+.splash-skip { background: rgba(255, 255, 255, .18); color: var(--cream); }
+
+@media (max-width: 600px) {
+  .hero::before, .pagehead::before { width: 150px; height: 150px; right: -56px; bottom: 70px; opacity: .55; }
+  .hero, .pagehead { background-size: 200px auto, auto, auto, auto, auto; background-position: left -50px top -50px, 0 0, 0 0, 0 0, 0 0; }
+  .promo-sec.compact .promo-text, .promo-sec.compact .promo-ticket img, .promo-sec.compact .t-bars { display: none; }
+  .promo-sec.compact .promo-band { align-items: start; }
+  .promo-sec.compact .promo-ticket { padding: 12px; gap: 4px; }
+}
+.home-hero .hero-art::before { opacity: .75; filter: none; }

@@ -10,12 +10,23 @@ window.addEventListener("cart", paintCount);
 window.addEventListener("storage", (e) => { if (e.key === "tt.cart") paintCount(); });
 
 // A sale can start or end between site rebuilds, so check its dates here too (India time).
-const offer = $(".offer[data-sale]");
-if (offer) {
-  const day = (s, end) => (s ? Date.parse(`${s.slice(0, 10)}T00:00:00+05:30`) + (end ? 86400000 - 1 : 0) : null);
-  const start = day(offer.dataset.starts), end = day(offer.dataset.ends, true), now = Date.now();
-  if ((start && now < start) || (end && now > end)) offer.hidden = true;
-}
+const day = (s, end) => (s ? Date.parse(`${s.slice(0, 10)}T00:00:00+05:30`) + (end ? 86400000 - 1 : 0) : null);
+$$(".offer[data-sale], [data-promo]").forEach((el) => {
+  const start = day(el.dataset.starts), end = day(el.dataset.ends, true), now = Date.now();
+  if ((start && now < start) || (end && now > end)) el.hidden = true;
+});
+
+// Promo ticket: tap the code to copy it, and on the booking page put it in the promo box.
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy-code]");
+  if (!b) return;
+  const code = b.dataset.copyCode;
+  try { await navigator.clipboard.writeText(code); } catch {}
+  // The booking page applies the code itself (app.js) and says so.
+  if (document.getElementById("book")) return;
+  const t = document.getElementById("toast");
+  if (t) { t.textContent = `${code} copied`; t.hidden = false; setTimeout(() => (t.hidden = true), 2400); }
+});
 
 const menu = $(".menu");
 if (menu) {

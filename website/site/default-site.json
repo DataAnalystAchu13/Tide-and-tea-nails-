@@ -46,6 +46,18 @@
     "couponNote": "",
     "seconds": 3
   },
+  "promo": {
+    "enabled": true,
+    "badge": "New Year offer",
+    "percent": "20% off",
+    "title": "Manicure *Day*",
+    "text": "20% off every booking of ₹2,000 or more. Nail art, extensions and care, with home service across Chennai and Chengalpattu.",
+    "code": "NEWYEAR20",
+    "note": "Limited slots only",
+    "button": "Book before it's gone",
+    "strip": "New Year offer: 20% off bookings of ₹2,000+ with code NEWYEAR20",
+    "endsAt": "2027-01-18"
+  },
   "sale": {
     "enabled": false,
     "percent": 20,
