@@ -1347,3 +1347,30 @@ h2 em, .sec-head h2 em { color: var(--hot); }
   .promo-sec.compact .promo-ticket { padding: 12px; gap: 4px; }
 }
 .home-hero .hero-art::before { opacity: .75; filter: none; }
+
+/* ---------- Fresh sets: moving photo banner on the home page, grid page ---------- */
+.sets-banner { padding: 36px 0 8px; overflow: hidden; }
+.sets-reel { position: relative; overflow: hidden; padding: 8px 0 14px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.sets-track { display: flex; gap: 14px; width: max-content; animation: sets-roll 48s linear infinite; }
+.sets-reel:hover .sets-track, .sets-reel:focus-within .sets-track { animation-play-state: paused; }
+@keyframes sets-roll { to { transform: translateX(calc(-50% - 7px)); } }
+@media (prefers-reduced-motion: reduce) { .sets-track { animation: none; } .sets-reel { overflow-x: auto; } }
+.set-tile { flex: none; display: block; width: 200px; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: var(--blush-2);
+  box-shadow: 0 0 0 4px #fff, 0 16px 30px -18px rgba(156, 15, 83, .7); transform: rotate(-1.5deg); transition: transform .2s ease; }
+.set-tile:nth-child(even) { transform: rotate(1.5deg) translateY(6px); }
+.set-tile:hover { transform: rotate(0) scale(1.04); }
+.set-tile img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 600px) { .set-tile { width: 150px; border-radius: 18px; } }
+
+.sets-grid { columns: 3 240px; column-gap: 14px; }
+.set-pic { -webkit-appearance: none; appearance: none; display: block; width: 100%; margin: 0 0 14px; padding: 0; border: 0; cursor: zoom-in; break-inside: avoid;
+  border-radius: var(--r-md); overflow: hidden; background: var(--blush-2); box-shadow: var(--shadow); }
+.set-pic img { width: 100%; height: auto; transition: transform .3s ease; }
+.set-pic:hover img { transform: scale(1.03); }
+@media (max-width: 600px) { .sets-grid { columns: 2; column-gap: 10px; } .set-pic { margin-bottom: 10px; } }
+.sets-cta { margin-top: 24px; }
+.set-view { padding: 0; border: 0; border-radius: var(--r-lg); background: var(--mag-900); max-width: min(92vw, 720px); max-height: 90vh; overflow: hidden; }
+.set-view::backdrop { background: rgba(60, 0, 30, .75); }
+.set-view img { display: block; width: min(92vw, 720px); max-height: 90vh; object-fit: contain; }
+.set-view .icon-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; font-size: 1.6rem; cursor: pointer; }
