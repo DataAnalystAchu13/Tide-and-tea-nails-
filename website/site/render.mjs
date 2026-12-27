@@ -647,7 +647,7 @@ export function product(c, p, now) {
     name: p.name,
     sku: p.id,
     description: plain(p.description, 5000),
-    image: images.length ? images : [absUrl(c, "/logo.png")],
+    image: images.length ? images.map((u) => (u.startsWith("/") ? absUrl(c, u) : u)) : [absUrl(c, "/logo.png")],
     brand: { "@type": "Brand", name: c.site.brand.name },
     category: "Press-on nails",
     offers: {
