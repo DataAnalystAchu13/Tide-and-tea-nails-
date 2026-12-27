@@ -234,6 +234,13 @@ ${followBand(c)}`;
   };
 }
 
+/* ---------- Moving ticker under the home hero ---------- */
+function ticker(c) {
+  const words = (c.site.ticker && c.site.ticker.length ? c.site.ticker : ["Nail art", "Extensions", "Care", "Custom press-ons", "Home service", "Chennai", "Chengalpattu"]).filter(Boolean);
+  const row = (hidden) => `<span class="tick-row"${hidden ? ' aria-hidden="true"' : ""}>${words.map((w) => `<span>${esc(w)}</span><svg aria-hidden="true"><use href="#sparkle"/></svg>`).join("")}</span>`;
+  return `<div class="ticker" role="marquee" aria-label="${esc(words.join(", "))}"><div class="tick-track">${row(false)}${row(true)}</div></div>`;
+}
+
 /* ---------- WhatsApp review screenshots, shown as they are ---------- */
 const VIEWER = `<dialog class="set-view" aria-label="Photo"><img alt=""><button type="button" class="icon-x" data-close aria-label="Close">×</button></dialog>`;
 function waShots(c, title = true) {
@@ -516,6 +523,7 @@ export function home(c, now) {
     </div>
   </div>
 </section>
+${ticker(c)}
 ${promoBand(c)}
 ${setsBanner(c)}
 ${shows(c, "services") ? `<section class="section"><div class="wrap">
