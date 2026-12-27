@@ -332,7 +332,7 @@ export function layout(c, { path, title, description, body, jsonld = [], noindex
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${esc(url)}">`}
-<meta name="theme-color" content="#cad3eb">
+<meta name="theme-color" content="#6B1533">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(c.site.brand.name)}">
 <meta property="og:title" content="${esc(fullTitle)}">
@@ -350,7 +350,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta name="apple-mobile-web-app-title" content="Tide &amp; Tea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 ${splash(c) ? `<script>try{if(!sessionStorage.getItem("tt.splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("splash-on");sessionStorage.setItem("tt.splash","1")}}catch(e){}</script>` : ""}
@@ -522,7 +522,7 @@ export function home(c, now) {
     </div>
     <p class="ed-note">${showsPrices(c.config) && from > 0 && isFinite(from) ? `Sets from ${money(from)} · ` : ""}open Monday to Sunday</p>
   </div>
-  <figure class="ed-photo">${img(h.heroImage || "/work/set-02.webp", h.heroImage ? "A Tide & Tea nail set" : "A client's hand with glossy burgundy almond nails over bridal mehendi", "", true)}</figure>
+  <figure class="ed-photo">${img(h.heroImage || "/work/set-14.webp", h.heroImage ? "A Tide & Tea nail set" : "A client's hand with nude almond nails, gold lines, pearls and white 3D flowers", "", true)}</figure>
 </section>
 ${ticker(c)}
 ${promoBand(c)}
@@ -930,11 +930,11 @@ export function hi(c) {
 <meta property="og:description" content="${esc(c.site.brand.tagline)}">
 <meta property="og:image" content="${esc(absUrl(c, "/logo.png"))}">
 <meta property="og:url" content="${esc(absUrl(c, "/hi/"))}">
-<meta name="theme-color" content="#cad3eb">
+<meta name="theme-color" content="#6B1533">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>/* Seen the card before? Go straight on. */try{var t=new URLSearchParams(location.search).get("to")||"/";if(!/^\\/(?!\\/)/.test(t))t="/";window.__hiTo=t;if(localStorage.getItem("tt.hi.seen"))location.replace(t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 </head><body class="is-hi">${SPRITE}${body}
