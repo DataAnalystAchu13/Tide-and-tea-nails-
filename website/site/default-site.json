@@ -46,6 +46,7 @@
     "couponNote": "",
     "seconds": 3
   },
+  "reviewShots": ["/reviews/whatsapp-1.webp", "/reviews/whatsapp-2.webp", "/reviews/whatsapp-3.webp", "/reviews/whatsapp-4.webp", "/reviews/whatsapp-5.webp"],
   "gallery": {
     "showOnHome": true,
     "title": "Fresh *sets*",
@@ -53,7 +54,25 @@
     "eyebrow": "Our work",
     "pageTitle": "Fresh *sets*",
     "text": "Real sets we've done for clients across Chennai and Chengalpattu. Tap one to see it big, then book yours.",
-    "images": []
+    "images": [],
+    "starter": [
+      "/work/set-01.webp",
+      "/work/set-02.webp",
+      "/work/set-03.webp",
+      "/work/set-04.webp",
+      "/work/set-05.webp",
+      "/work/set-06.webp",
+      "/work/set-07.webp",
+      "/work/set-08.webp",
+      "/work/set-09.webp",
+      "/work/set-10.webp",
+      "/work/set-11.webp",
+      "/work/set-12.webp",
+      "/work/set-13.webp",
+      "/work/set-14.webp",
+      "/work/set-15.webp",
+      "/work/set-16.webp"
+    ]
   },
   "promo": {
     "enabled": true,

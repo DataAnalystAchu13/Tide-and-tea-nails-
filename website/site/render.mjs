@@ -196,13 +196,15 @@ function promoBand(c, compact = false) {
 }
 
 /* ---------- Fresh sets: the owner's work, as a page and a moving banner on the home page ---------- */
-/** Photos for the sets page: the owner's own list, or review and product photos until she adds some. */
+/** Photos for the sets page: photos added in the app first, then the sets shipped with the site
+ *  (website/public/work). Review and product photos stand in only if both are empty. */
 export function setPhotos(c) {
-  const own = ((c.site.gallery || {}).images || []).filter(Boolean);
-  if (own.length) return own;
+  const g = c.site.gallery || {};
   const seen = new Set();
-  return [...c.reviews.flatMap((r) => r.images || []), ...c.products.flatMap((p) => (p.images || []).slice(0, 1))]
-    .filter((u) => u && !seen.has(u) && seen.add(u));
+  const uniq = (list) => list.filter((u) => u && !seen.has(u) && seen.add(u));
+  const own = uniq([...(g.images || []), ...(g.starter || [])]);
+  if (own.length) return own;
+  return uniq([...c.reviews.flatMap((r) => r.images || []), ...c.products.flatMap((p) => (p.images || []).slice(0, 1))]);
 }
 
 function setsBanner(c) {
@@ -232,6 +234,24 @@ ${followBand(c)}`;
     path: "/sets/",
     html: layout(c, { path: "/sets/", title: `Nail Sets by ${c.site.brand.name}, Chennai`, description: `Nail extension and nail art sets done by ${c.site.brand.name} at home across ${serviceArea(c)}.`, ogImage: pics[0] && !pics[0].startsWith("data:") ? pics[0] : "", body, jsonld: [crumbs(c, [["Home", "/"], ["Fresh sets", "/sets/"]])] }),
   };
+}
+
+/* ---------- Moving ticker under the home hero ---------- */
+function ticker(c) {
+  const words = (c.site.ticker && c.site.ticker.length ? c.site.ticker : ["Nail art", "Extensions", "Care", "Custom press-ons", "Home service", "Chennai", "Chengalpattu"]).filter(Boolean);
+  const row = (hidden) => `<span class="tick-row"${hidden ? ' aria-hidden="true"' : ""}>${words.map((w) => `<span>${esc(w)}</span><svg aria-hidden="true"><use href="#sparkle"/></svg>`).join("")}</span>`;
+  return `<div class="ticker" role="marquee" aria-label="${esc(words.join(", "))}"><div class="tick-track">${row(false)}${row(true)}</div></div>`;
+}
+
+/* ---------- WhatsApp review screenshots, shown as they are ---------- */
+const VIEWER = `<dialog class="set-view" aria-label="Photo"><img alt=""><button type="button" class="icon-x" data-close aria-label="Close">×</button></dialog>`;
+function waShots(c, title = true) {
+  const shots = (c.site.reviewShots || []).filter(Boolean);
+  if (!shots.length) return "";
+  return `<div class="wa-block">
+  ${title ? `<p class="wa-title"><svg aria-hidden="true"><use href="#sparkle"/></svg> Straight from our WhatsApp</p>` : ""}
+  <div class="wa-shots">${shots.map((u, i) => `<button type="button" class="wa-shot" data-full="${esc(u)}" aria-label="Open WhatsApp review ${i + 1}">${img(u, `WhatsApp message from a ${c.site.brand.name} client`)}</button>`).join("")}</div>
+</div>`;
 }
 
 /* ---------- layout ---------- */
@@ -330,7 +350,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta name="apple-mobile-web-app-title" content="Tide &amp; Tea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 ${splash(c) ? `<script>try{if(!sessionStorage.getItem("tt.splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("splash-on");sessionStorage.setItem("tt.splash","1")}}catch(e){}</script>` : ""}
@@ -403,7 +423,7 @@ function stars(n) {
 
 function reviewCard(r) {
   return `<figure class="review card">
-  ${stars(r.rating)}
+  ${Number(r.rating) > 0 ? stars(r.rating) : `<span class="wa-tag">From WhatsApp</span>`}
   <blockquote>${esc(r.text)}</blockquote>
   ${(r.images || []).length ? `<div class="review-pics">${r.images.slice(0, 3).map((u) => img(u, `Nails done for ${r.name}`)).join("")}</div>` : ""}
   <figcaption><b>${esc(r.name)}</b>${r.area ? ` · ${esc(r.area)}` : ""}</figcaption>
@@ -508,6 +528,7 @@ export function home(c, now) {
     </div>
   </div>
 </section>
+${ticker(c)}
 ${promoBand(c)}
 ${setsBanner(c)}
 ${shows(c, "services") ? `<section class="section"><div class="wrap">
@@ -520,9 +541,10 @@ ${shopPicks.length && shows(c, "shop") ? `<section class="section"><div class="w
   <div class="pgrid">${shopPicks.map((p) => productCard(c, p, now)).join("")}</div>
 </div></section>` : ""}
 
-${showReviews.length && shows(c, "reviews") ? `<section class="section"><div class="wrap">
+${(showReviews.length || (c.site.reviewShots || []).length) && shows(c, "reviews") ? `<section class="section"><div class="wrap">
   <div class="sec-head"><h2>${rich(tx(c, "home.reviewsTitle"))}</h2><a class="more" href="/reviews/">${esc(tx(c, "home.reviewsLink"))}</a></div>
   <div class="review-grid">${showReviews.map(reviewCard).join("")}</div>
+  ${waShots(c)}
   ${k.googleReviewUrl ? `<p class="center"><a class="btn btn-quiet" href="${esc(k.googleReviewUrl)}" rel="noopener" target="_blank">Read our Google reviews</a></p>` : ""}
 </div></section>` : ""}
 
@@ -533,6 +555,7 @@ ${c.posts.length && shows(c, "blog") ? `<section class="section"><div class="wra
 
 ${shows(c, "faq") ? faqBlock(c) : ""}
 ${followBand(c)}
+${VIEWER}
 ${c.areas.length && shows(c, "areas") ? `<section class="section areas-sec"><div class="wrap">
   <h2>${rich(tx(c, "home.areasTitle"))}</h2>
   <div class="area-chips">${c.areas.map((a) => `<a class="area-chip" href="/nail-extensions-in-${a.slug}/">${esc(a.name)}</a>`).join("")}</div>
@@ -750,8 +773,10 @@ export function reviews(c) {
   const k = c.site.contact;
   const body = `${pageHead(tx(c, "pages.reviews.eyebrow"), tx(c, "pages.reviews.title"), tx(c, "pages.reviews.text"), k.googleReviewUrl ? `<div class="hero-cta"><a class="btn btn-pink" href="${esc(k.googleReviewUrl)}" rel="noopener" target="_blank">Review us on Google</a></div>` : "")}
 <section class="section"><div class="wrap">
-  ${c.reviews.length ? `<div class="review-grid">${c.reviews.map(reviewCard).join("")}</div>` : `<div class="empty card"><svg class="bunny" aria-hidden="true"><use href="#bunny"/></svg><p>Reviews are on their way.</p></div>`}
-</div></section>`;
+  ${c.reviews.length ? `<div class="review-grid">${c.reviews.map(reviewCard).join("")}</div>` : (c.site.reviewShots || []).length ? "" : `<div class="empty card"><svg class="bunny" aria-hidden="true"><use href="#bunny"/></svg><p>Reviews are on their way.</p></div>`}
+  ${waShots(c)}
+</div></section>
+${VIEWER}`;
   return {
     path: "/reviews/",
     html: layout(c, { path: "/reviews/", title: `Reviews of ${c.site.brand.name}, Chennai`, description: `Client reviews and photos of nail extensions and press-ons by ${c.site.brand.name} in Chennai.`, body, jsonld: [crumbs(c, [["Home", "/"], ["Reviews", "/reviews/"]])] }),
@@ -912,7 +937,7 @@ export function hi(c) {
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>/* Seen the card before? Go straight on. */try{var t=new URLSearchParams(location.search).get("to")||"/";if(!/^\\/(?!\\/)/.test(t))t="/";window.__hiTo=t;if(localStorage.getItem("tt.hi.seen"))location.replace(t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 </head><body class="is-hi">${SPRITE}${body}

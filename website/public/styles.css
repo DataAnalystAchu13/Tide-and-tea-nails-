@@ -1415,3 +1415,180 @@ h2 em, .sec-head h2 em { color: var(--hot); }
   .promo-sec.compact .promo-ticket { margin-top: 0; flex-direction: column; align-items: stretch; text-align: center; padding: 8px; gap: 4px; }
   .promo-sec.compact .promo-ticket .t-label { text-align: center; }
 }
+
+/* =====================================================================
+   Gloss pass (Dec 2026): the poster's liquid shine. Bubbly glossy script,
+   pill highlights on buttons, shiny bubbles, glassy cards.
+   ===================================================================== */
+:root { --bubbly: "Pacifico", "Allura", cursive; }
+.hero h1 em, .pagehead h1 em, .promo-title em, h2 em, .igband h2 em {
+  font-family: var(--bubbly); font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none;
+  font-size: .82em; padding: 0 .12em .1em;
+  background: linear-gradient(180deg, #ffffff 0%, #ffd6ea 16%, #ff8fca 38%, #f0388f 60%, #c2156a 76%, #ff74bb 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1.5px 0 rgba(255, 255, 255, .9)) drop-shadow(0 3px 0 #9c0f53) drop-shadow(0 10px 14px rgba(70, 0, 35, .45));
+}
+h2 em { filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 0 #b5125f) drop-shadow(0 6px 8px rgba(156, 15, 83, .3)); }
+.promo-title em { font-size: .95em; }
+@media (max-width: 600px) { .hero h1 em { display: inline-block; margin-top: 6px; } }
+
+/* Glossy pills: a hard white shine on the top half */
+.btn-pink, .hero .btn-pink, .pagehead .btn-pink, .btn-primary, .site-head .btn-pink, .site-head .btn, .t-code {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, .18) 48%, rgba(255, 255, 255, 0) 52%), var(--gloss);
+}
+.t-code { background-image: linear-gradient(180deg, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .25) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #ffa8d4, #ff6fb5);
+  box-shadow: inset 0 -2px 0 rgba(160, 20, 90, .25), 0 6px 14px -8px rgba(200, 20, 106, .8); }
+.chip input:checked + span, .stepper li.now::before {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .12) 48%, rgba(255, 255, 255, 0) 52%), var(--gloss); }
+.promo-badge { background: linear-gradient(170deg, #fff0b8 0%, #ffd06a 25%, var(--gold) 55%, #d98a12 80%, #ffd77a 100%); }
+
+/* Shiny bubbles floating on the magenta surfaces */
+.hero, .pagehead {
+  background: url("/liquid.svg") no-repeat left -60px top -70px / 300px auto,
+    url("/bubble.svg") no-repeat right 30% top 26px / 26px, url("/bubble.svg") no-repeat right 8% bottom 140px / 40px,
+    url("/bubble.svg") no-repeat left 46% bottom 70px / 16px,
+    var(--magenta-sky);
+  background-color: var(--mag-800);
+}
+.promo-band .blob { background: url("/bubble.svg") no-repeat center / contain; opacity: 1; }
+.site-foot, .foot { background: url("/liquid.svg") no-repeat right -80px bottom -90px / 280px auto, url("/bubble.svg") no-repeat left 6% top 30px / 22px, var(--magenta-sky); }
+@media (max-width: 600px) {
+  .hero, .pagehead { background-size: 200px auto, 18px, 26px, 12px, auto, auto, auto, auto;
+    background-position: left -50px top -50px, right 10% top 20px, right 4% bottom 90px, left 40% bottom 56px, 0 0, 0 0, 0 0, 0 0; }
+}
+
+/* Glassy cards: a soft sheen across the top */
+.card, .svc, .review, .postcard, .price-card { position: relative; }
+.svc::after, .review::after, .price-card::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 46%; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0));
+}
+
+/* WhatsApp review screenshots, untouched, in phone-shaped frames */
+.wa-block { margin-top: 26px; }
+.wa-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 800 .8rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--mag-700); }
+.wa-title svg { width: 14px; height: 14px; fill: var(--gold); }
+.wa-shots { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 18px; -webkit-overflow-scrolling: touch; }
+.wa-shot { -webkit-appearance: none; appearance: none; flex: none; width: 220px; padding: 6px; border: 0; cursor: zoom-in; scroll-snap-align: start;
+  border-radius: 28px; background: linear-gradient(160deg, #ff9fcf, var(--hot) 45%, var(--mag-800));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 18px 30px -18px rgba(122, 10, 65, .8); }
+.wa-shot img { width: 100%; height: auto; border-radius: 22px; display: block; }
+.wa-shot:nth-child(odd) { transform: rotate(-1.2deg); }
+.wa-shot:nth-child(even) { transform: rotate(1.2deg); }
+@media (max-width: 600px) { .wa-shot { width: 64vw; } }
+.set-view img { height: auto; }
+.wa-shot img { aspect-ratio: 720 / 1250; object-fit: cover; object-position: top; background: #0b141a; }
+
+/* =====================================================================
+   Motion pass (Dec 2026): page transitions, scroll reveals, kinetic
+   headline, liquid shimmer, floating gloss, ticker, tilt and shine.
+   Only transform and opacity move, so phones stay smooth. All of it
+   switches off for "reduce motion".
+   ===================================================================== */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out .28s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-10px) scale(.99); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px) scale(1.01); } }
+.site-head { view-transition-name: site-head; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Headline: rises in, then the glossy script shimmers like wet polish */
+  .hero h1, .pagehead h1 { animation: rise .9s cubic-bezier(.2, .8, .2, 1) .05s both; }
+  .hero .eyebrow, .pagehead .eyebrow { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+  .hero .lede, .pagehead .lede { animation: rise .9s cubic-bezier(.2, .8, .2, 1) .18s both; }
+  .hero-cta, .hero-note { animation: rise .9s cubic-bezier(.2, .8, .2, 1) .3s both; }
+  .hero-art { animation: pop 1.1s cubic-bezier(.2, 1.3, .3, 1) .15s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); filter: blur(6px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.82) rotate(-6deg); } }
+  .hero h1 em, .pagehead h1 em, .promo-title em, h2 em {
+    background-size: 100% 220%; animation: shimmer 5.5s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%, 100% { background-position: 50% 0%; } 50% { background-position: 50% 100%; } }
+
+  /* The logo floats; the liquid and the bubbles drift */
+  .home-hero .logo-badge, .home-hero .hero-photo { animation: float 6s ease-in-out infinite; }
+  .home-hero .hero-art::before { animation: spin 40s linear infinite; }
+  .hero::before, .pagehead::before { animation: drift 9s ease-in-out infinite; }
+  .promo-band .blob { animation: bob 5s ease-in-out infinite; }
+  .promo-band .b3 { animation-delay: -2s; } .promo-band .b2 { animation-delay: -3.5s; }
+  .promo-badge { animation: wobble 4s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes drift { 0%, 100% { transform: rotate(180deg) translate(0, 0); } 50% { transform: rotate(176deg) translate(10px, -14px); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(-2deg) scale(1.05); } }
+
+  /* Buttons: a light sweep across the gloss on hover, a squish on press */
+  .btn { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-pink::after, .btn-primary::after, .site-head .btn::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+    transform: translateX(-120%); transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+  }
+  .btn:hover::after { transform: translateX(120%); }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(.96); }
+  .hero .btn-pink { animation: rise .9s cubic-bezier(.2, .8, .2, 1) .3s both, glow 2.8s ease-in-out 1.4s infinite; }
+  @keyframes glow { 0%, 100% { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 10px 22px -12px rgba(200,20,106,.9); } 50% { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 0 0 6px rgba(255,111,181,.18), 0 14px 30px -10px rgba(255,60,150,.9); } }
+
+  /* Scroll reveals: CSS scroll-driven where supported, a class flip otherwise */
+  @supports (animation-timeline: view()) {
+    .rv { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .scroll-bar { animation: grow linear both; animation-timeline: scroll(root); }
+  }
+  @keyframes reveal { from { opacity: 0; transform: translateY(34px) scale(.97); } }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .rv-js .rv { opacity: 0; transform: translateY(34px) scale(.97); transition: opacity .7s ease, transform .8s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i, 0) * 70ms); }
+  .rv-js .rv.in { opacity: 1; transform: none; }
+
+  /* Pointer tilt with a glossy light that follows the cursor */
+  .tilt { transform: perspective(700px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) translateY(-4px) !important; transition: transform .12s ease-out; }
+  .svc, .pcard, .review, .wa-shot, .set-tile { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease; }
+  .tilt::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .45), transparent 60%); mix-blend-mode: soft-light; }
+  .pcard, .wa-shot, .set-tile { position: relative; }
+  .pcard:hover .pimg img { transform: scale(1.06); }
+  .pimg img { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+
+  /* FAQ opens smoothly */
+  .faq details[open] > div { animation: rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+  /* Toasts bounce in */
+  .toast:not([hidden]) { animation: toast-in .45s cubic-bezier(.2, 1.4, .3, 1) both; }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 20px) scale(.9); } }
+}
+
+/* Scroll progress: a thin glossy line under the header */
+.scroll-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; transform-origin: left; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--gold), #ff9fcf, var(--hot)); pointer-events: none; }
+
+/* Ticker under the home hero: big outlined words with sparkles */
+.ticker { position: relative; z-index: 2; margin-top: -26px; overflow: hidden; padding: 12px 0; transform: rotate(-1.5deg);
+  background-image: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,.1) 48%, rgba(255,255,255,0) 52%), var(--gloss);
+  box-shadow: 0 14px 30px -18px rgba(156, 15, 83, .9); }
+.tick-track { display: flex; width: max-content; }
+.tick-row { display: flex; align-items: center; gap: 22px; padding-right: 22px; }
+.tick-row span { font: 800 clamp(1rem, 2.6vw, 1.35rem)/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #fff; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(120, 0, 60, .35); }
+.tick-row span:nth-child(4n+3) { color: transparent; -webkit-text-stroke: 1.5px #fff; text-shadow: none; }
+.tick-row svg { width: 18px; height: 18px; fill: var(--gold); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .tick-track { animation: tick 28s linear infinite; } }
+@keyframes tick { to { transform: translateX(-50%); } }
+.home-hero + .ticker { margin-bottom: 4px; }
+
+/* Liquid glass (the 2025-26 look): frosted cards with a bright rim */
+.card, .faq details { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5), var(--shadow); }
+.site-head { box-shadow: inset 0 -1px 0 rgba(255, 182, 217, .3), 0 10px 30px -20px rgba(60, 0, 30, .8); }
+
+/* Soft film grain over the magenta surfaces for depth */
+.hero::after { z-index: 1; }
+.hero-inner { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .rv { opacity: 1 !important; transform: none !important; }
+}
+.wa-tag { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 4px 10px; border-radius: 999px; font: 800 .7rem var(--body); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #1f8f5f; }
+.wa-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b9f5d0; }
