@@ -11,6 +11,7 @@ const page = document.body.querySelector("#pgrid") ? "list"
 function paintCard(el, p, site) {
   if (!p) return;
   if (p.visible === false) { el.hidden = true; return; }
+  if (!(Number(p.price) > 0)) return; // price told by the artist: keep the built text
   const { price, unit, percentOff } = displayPrice(p, site);
   const sold = !p.madeToOrder && !(Number(p.stock) > 0);
   const b = el.querySelector("[data-badge]"); if (b) { b.hidden = !percentOff; b.textContent = `${percentOff}% off`; }
@@ -74,6 +75,7 @@ async function initProduct() {
   const box = $(".product");
   paintCard(box, p, site);
   const add = form.querySelector("[data-add]");
+  if (!add) return;
   const sold = !p.madeToOrder && !(Number(p.stock) > 0);
   if (p.visible === false) { add.disabled = true; add.textContent = "No longer available"; }
   else { add.disabled = sold; add.textContent = sold ? "Sold out" : "Add to bag"; }

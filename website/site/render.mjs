@@ -1,7 +1,7 @@
 // Page templates for the static site. Every value from Firestore goes through esc() or md().
 import { esc, md, plain } from "./md.mjs";
 import { displayPrice, saleActive } from "../../supabase/functions/_shared/pricing.mjs";
-import { priceListHtml, setPrice, showsPrices } from "../public/defaults.js";
+import { ARTIST_QUOTES, priceListHtml, setPrice, showsPrices } from "../public/defaults.js";
 
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 0c.6 6.3 5.7 11.4 12 12-6.3.6-11.4 5.7-12 12-.6-6.3-5.7-11.4-12-12C6.3 11.4 11.4 6.3 12 0z"/></symbol>
@@ -379,6 +379,9 @@ function customPressonCard(c) {
 </a>`;
 }
 
+/** A set with no price (0): the artist quotes it directly, so it can't go in the bag. */
+const askPrice = (p) => !(Number(p.price) > 0);
+
 function productCard(c, p, now) {
   const { price, unit, percentOff } = displayPrice(p, c.site, now);
   const sold = !p.madeToOrder && !(Number(p.stock) > 0);
@@ -389,7 +392,7 @@ function productCard(c, p, now) {
     <span class="badge soldout" data-soldout ${sold ? "" : "hidden"}>Sold out</span>
   </div>
   <h3>${esc(p.name)}</h3>
-  <p class="pprice"><b data-unit>${money(unit)}</b> <s data-was ${percentOff ? "" : "hidden"}>${money(price)}</s>${p.madeToOrder ? ' <small class="muted">Made to order</small>' : ""}</p>
+  ${askPrice(p) ? `<p class="pprice ask"><b data-unit>${ARTIST_QUOTES}</b></p>` : `<p class="pprice"><b data-unit>${money(unit)}</b> <s data-was ${percentOff ? "" : "hidden"}>${money(price)}</s>${p.madeToOrder ? ' <small class="muted">Made to order</small>' : ""}</p>`}
 </a>`;
 }
 
@@ -600,6 +603,9 @@ export function product(c, p, now) {
   const images = (p.images || []).filter(Boolean);
   const sold = !p.madeToOrder && !(Number(p.stock) > 0);
   const path = `/shop/${p.slug}/`;
+  const ask = askPrice(p);
+  const wa = contactLinks(c).wa;
+  const askLink = wa ? `${wa}?text=${encodeURIComponent(`Hi! What is the price of the ${p.name} press-on set? ${absUrl(c, path)}`)}` : "/contact/";
   const ship = c.site.shipping;
   const saleEnds = saleActive(c.site, now) && c.site.sale.endsAt ? String(c.site.sale.endsAt).slice(0, 10) : "";
   const avail = p.madeToOrder ? "https://schema.org/MadeToOrder" : sold ? "https://schema.org/OutOfStock" : "https://schema.org/InStock";
@@ -613,17 +619,17 @@ export function product(c, p, now) {
     </div>
     <div class="pinfo">
       <h1>${esc(p.name)}</h1>
-      <p class="pprice big"><b data-unit>${money(unit)}</b> <s data-was ${percentOff ? "" : "hidden"}>${money(price)}</s></p>
+      ${ask ? `<p class="pprice big ask"><b data-unit>${ARTIST_QUOTES}</b></p>` : `<p class="pprice big"><b data-unit>${money(unit)}</b> <s data-was ${percentOff ? "" : "hidden"}>${money(price)}</s></p>`}
       <p class="stock" data-stock>${p.madeToOrder ? "Made to order, ships in 5 to 7 working days" : sold ? "Sold out" : Number(p.stock) <= 3 ? `Only ${Number(p.stock)} left` : "In stock"}</p>
       <div class="prose">${md(p.description)}</div>
       ${(p.shape && p.shape !== "Any") || (p.length && p.length !== "Any") ? `<dl class="specs">${p.shape && p.shape !== "Any" ? `<div><dt>Shape</dt><dd>${esc(p.shape)}</dd></div>` : ""}${p.length && p.length !== "Any" ? `<div><dt>Length</dt><dd>${esc(p.length)}</dd></div>` : ""}</dl>` : ""}
       <form class="buy" id="buyForm" data-product='${esc(JSON.stringify({ id: p.id, slug: p.slug, name: p.name, image: images[0] || "", price: p.price, salePrice: p.salePrice || 0, stock: p.stock || 0, madeToOrder: !!p.madeToOrder, sizes: p.sizes || [] }))}'>
         ${(p.sizes || []).length ? `<fieldset class="group"><legend class="label">Size</legend><div class="chips">${p.sizes.map((s, i) => `<label class="chip"><input type="radio" name="size" value="${esc(s)}"${i === 0 ? " required" : ""}><span>${esc(s)}</span></label>`).join("")}</div>
           <details class="sizing-mini"><summary>Which size am I?</summary><div class="prose">${md(c.site.sizing)}</div><a href="/shop/#sizing">See the picture guide</a></details></fieldset>` : ""}
-        <div class="buy-row">
+        ${ask ? `<div class="buy-row"><a class="btn btn-primary grow" data-ask href="${esc(askLink)}" target="_blank" rel="noopener">Ask the price on WhatsApp</a></div>` : `<div class="buy-row">
           <label class="qty"><span class="sr">Quantity</span><button type="button" data-step="-1" aria-label="One less">−</button><input name="qty" type="number" min="1" max="10" value="1" inputmode="numeric"><button type="button" data-step="1" aria-label="One more">+</button></label>
           <button class="btn btn-primary grow" type="submit" ${sold ? "disabled" : ""} data-add>${sold ? "Sold out" : "Add to bag"}</button>
-        </div>
+        </div>`}
         <p class="form-error" id="buyError" role="alert" hidden></p>
       </form>
       <ul class="perks">
@@ -648,7 +654,7 @@ export function product(c, p, now) {
       "@type": "Offer",
       url: absUrl(c, path),
       priceCurrency: "INR",
-      price: unit,
+      ...(ask ? {} : { price: unit }),
       ...(saleEnds ? { priceValidUntil: saleEnds } : {}),
       availability: avail,
       itemCondition: "https://schema.org/NewCondition",

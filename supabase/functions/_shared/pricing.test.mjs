@@ -87,3 +87,10 @@ test("flat coupon never exceeds the subtotal and shipping is judged after discou
   assert.equal(r.shipping, 80);
   assert.equal(r.total, 80);
 });
+
+test("a set without a price can't be bought; the artist quotes it", () => {
+  const ask = { e: { id: "e", name: "Artist quoted", price: 0, stock: 0, madeToOrder: true, visible: true } };
+  const q = priceOrder({ items: [{ productId: "e", qty: 1 }], products: ask, site, now: NOW });
+  assert.equal(q.lines.length, 0);
+  assert.match(q.errors[0].reason, /artist will tell you the price/);
+});
