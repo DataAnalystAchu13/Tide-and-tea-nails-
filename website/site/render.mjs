@@ -420,7 +420,7 @@ function stars(n) {
 
 function reviewCard(r) {
   return `<figure class="review card">
-  ${stars(r.rating)}
+  ${Number(r.rating) > 0 ? stars(r.rating) : `<span class="wa-tag">From WhatsApp</span>`}
   <blockquote>${esc(r.text)}</blockquote>
   ${(r.images || []).length ? `<div class="review-pics">${r.images.slice(0, 3).map((u) => img(u, `Nails done for ${r.name}`)).join("")}</div>` : ""}
   <figcaption><b>${esc(r.name)}</b>${r.area ? ` · ${esc(r.area)}` : ""}</figcaption>

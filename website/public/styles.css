@@ -1589,3 +1589,5 @@ h2 em { filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 0 #b5125f) drop-shad
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .rv { opacity: 1 !important; transform: none !important; }
 }
+.wa-tag { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 4px 10px; border-radius: 999px; font: 800 .7rem var(--body); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #1f8f5f; }
+.wa-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b9f5d0; }
