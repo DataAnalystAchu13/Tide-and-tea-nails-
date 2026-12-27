@@ -1914,3 +1914,198 @@ details.extra > summary::before { background: var(--lilac); color: var(--burg); 
   .rv-js .rv { transform: translateY(12px); transition: opacity .4s ease, transform .4s ease; transition-delay: 0s; }
   .rv-js .rv.in { transform: none; }
 }
+
+/* =====================================================================
+   MIDNIGHT WINE (28 Dec 2026). rojus: "too bright", "can't read some words".
+   Dark wine ground, ivory text, champagne accents. Bodoni only for big headings;
+   everything small is Inter at a readable size and weight. No outlined or
+   hairline-thin lettering. Every text colour clears 7:1 on its background.
+   To revert, delete from this comment to the end of the file.
+   ===================================================================== */
+:root {
+  --night: #1A0A10; --night-2: #26121B; --wine: #3A1424; --deep: #12060B;
+  --cream-t: #F7EFE6; --soft-t: #CDB8BE; --champ: #E2C795; --champ-2: #EED9B0;
+  --hair: rgba(226, 199, 149, .24); --hair-2: rgba(247, 239, 230, .14);
+  --ink: var(--cream-t); --muted: var(--soft-t); --line: var(--hair);
+  color-scheme: dark;
+}
+html { background: var(--night); }
+body { background: var(--night) !important; color: var(--cream-t); font-size: 17px; }
+.muted, .small.muted, .hint, .field .hint { color: var(--soft-t) !important; }
+a { color: inherit; }
+
+/* Type: big headings stay Bodoni, small ones become solid Inter */
+h1, h2 { color: var(--cream-t) !important; font-weight: 500; }
+h1 em, h2 em, h3 em, .hero h1 em, .pagehead h1 em, .promo-title em, .igband h2 em, .sec-head h2 em { color: var(--champ) !important; }
+h3, .card h3, .svc h3, .price-card h3, .post-body h3, .hours-card h3, .kit h3, .pcard h3 {
+  font-family: var(--body) !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--cream-t) !important; font-style: normal;
+}
+.step-title, .checkout h2, .post-cta h2, .placed h2, .prose h2 { font-family: var(--display); }
+.eyebrow, .hero .eyebrow, .pagehead .eyebrow, .foot-h, .promo-till, .ed-eyebrow, .wa-title, .post-body time, .post-head time {
+  color: var(--champ) !important; font: 600 12px/1.4 var(--body) !important; letter-spacing: .14em !important;
+}
+.lede, .hero .lede, .pagehead .lede, .prose, .prose p { color: var(--cream-t) !important; }
+.review blockquote { font: 400 1.05rem/1.55 var(--body) !important; font-style: normal !important; color: var(--cream-t) !important; }
+.review figcaption, .svc p, .post-body p, .plist small, .choice .box small, .faq details > div, .perks, .meta { color: var(--soft-t) !important; }
+.prose a, .crumbs a, .faq summary { color: var(--champ) !important; }
+.prose blockquote { color: var(--cream-t); border-left-color: var(--champ); }
+
+/* Header, offer strip, preview banner */
+.preview-banner { background: var(--night-2) !important; color: var(--cream-t) !important; border-bottom: 1px solid var(--hair-2); }
+.offer, .offer-promo { background: var(--champ) !important; color: var(--night) !important; font-weight: 600 !important; }
+.offer a { color: var(--night) !important; }
+.offer svg { fill: var(--night) !important; }
+.site-head { background: var(--night) !important; box-shadow: inset 0 -1px 0 var(--hair) !important; }
+.site-head .brand, .mainnav a, .cart-link { color: var(--cream-t) !important; }
+.mainnav a { font-size: .8rem !important; font-weight: 600 !important; }
+.mainnav a:hover, .mainnav a[aria-current] { background: var(--wine) !important; color: var(--champ) !important; }
+.cart-link:hover { background: var(--wine) !important; }
+.menu summary span { background: var(--cream-t) !important; }
+.site-head .cart-count, .cart-count { background: var(--champ) !important; color: var(--night) !important; }
+.menu-panel { background: var(--night-2) !important; border-color: var(--hair) !important; color: var(--cream-t) !important; }
+.menu-panel a:hover, .menu-panel a[aria-current] { background: var(--wine) !important; color: var(--champ) !important; }
+.scroll-bar { background: var(--champ) !important; }
+
+/* Buttons: champagne primary with dark text, ivory-outlined secondary */
+.btn-pink, .btn-primary, .site-head .btn, .site-head .btn-pink, .hero .btn-pink, .pagehead .btn-pink, .ed-btn, .pcard-custom-cta, .igband .btn, .igband .btn-pink {
+  background: var(--champ) !important; color: var(--night) !important;
+}
+.btn-pink:hover, .btn-primary:hover, .site-head .btn:hover, .hero .btn-pink:hover, .pagehead .btn-pink:hover, .ed-btn:hover, .ed-btn:focus-visible, .igband .btn:hover {
+  background: var(--champ-2) !important; color: var(--night) !important;
+}
+.btn-ghost, .btn-quiet, .hero .btn-ghost, .pagehead .btn-ghost { color: var(--cream-t) !important; box-shadow: inset 0 0 0 1px rgba(247, 239, 230, .55) !important; }
+.btn-ghost:hover, .btn-quiet:hover, .hero .btn-ghost:hover, .pagehead .btn-ghost:hover { background: var(--wine) !important; color: var(--champ) !important; box-shadow: inset 0 0 0 1px var(--champ) !important; }
+.btn:disabled, .btn-primary:disabled, .btn[aria-disabled="true"] { background: #3b2a31 !important; color: #b9a0a8 !important; }
+.more, .ed-link, .linkbtn { color: var(--champ) !important; }
+:focus-visible { outline-color: var(--champ) !important; }
+
+/* Home hero */
+.ed-hero { background: var(--night) !important; color: var(--cream-t) !important; border-bottom: 1px solid var(--hair) !important; }
+.ed-h1 { color: var(--cream-t) !important; }
+.ed-h1 span { color: var(--champ) !important; }
+.ed-eyebrow { border-bottom-color: var(--hair) !important; }
+.ed-body { color: var(--cream-t) !important; font-size: 16.5px !important; }
+.ed-note, .rev-note, .hero-note { color: var(--soft-t) !important; font-size: 14px !important; }
+.ed-link:focus-visible, .ed-btn:focus-visible { outline-color: var(--champ) !important; }
+
+/* Page heads */
+.hero, .pagehead, .is-hi { background: var(--night) !important; color: var(--cream-t) !important; }
+.pagehead { border-bottom: 1px solid var(--hair) !important; }
+
+/* Loading screen */
+.splash-on .splash { background: var(--night) !important; color: var(--cream-t) !important; --grape: var(--cream-t); }
+.spl-title, .splash-on .spl-title, .spl-sig, .splash-on .spl-sig { color: var(--cream-t) !important; }
+.spl-title svg, .splash-on .spl-title svg { fill: var(--champ) !important; }
+.spl-text { color: var(--soft-t) !important; }
+.spl-progress, .splash-on .spl-progress { background: rgba(247, 239, 230, .18) !important; height: 2px !important; }
+.spl-progress i, .splash-on .spl-progress i { background: var(--champ) !important; }
+.splash-skip { color: var(--cream-t) !important; border-color: var(--hair) !important; }
+
+/* Cards and surfaces */
+.card, .faq details, .svc, .review, .postcard, .price-card, .how li, .area-chip, .buy, .hi-card, .letter,
+.section:nth-of-type(even) .card, .section:nth-of-type(even) .faq details,
+.svc-grid .svc, .svc-grid .svc:nth-child(3n+1), .svc-grid .svc:nth-child(3n+2), .svc-grid .svc:nth-child(3n) {
+  background: var(--night-2) !important; border-color: var(--hair-2) !important; color: var(--cream-t);
+}
+.svc-price, .plist .amt, .pprice b, .choice .box .price, .running b, .travel-slabs b, .crow b { color: var(--champ) !important; }
+.pprice s { color: var(--soft-t) !important; }
+@media (max-width: 600px) { .svc-price { background: var(--wine) !important; } }
+.area-chip { color: var(--cream-t) !important; }
+.area-chip:hover { border-color: var(--champ) !important; }
+.set-tile, .pimg, .gal-main, .set-pic, .post-hero, .about-pics img, .cline-img, .thumb, .post-cover { outline-color: var(--hair-2) !important; background: var(--night-2) !important; }
+@media (max-width: 600px) {
+  .pimg::before { background: linear-gradient(180deg, rgba(26, 10, 16, .92), rgba(26, 10, 16, .65) 50%, rgba(26, 10, 16, 0)) !important; }
+  .pcard h3 { color: var(--cream-t) !important; }
+}
+.pcard-custom .pimg { background: var(--wine) !important; }
+.wa-shot, .wa-shot:nth-child(odd), .wa-shot:nth-child(even) { background: var(--night-2) !important; border-color: var(--hair-2) !important; }
+.polaroid { background: var(--night-2) !important; border-color: var(--hair-2) !important; }
+.polaroid figcaption, .signoff span { color: var(--champ) !important; }
+.signoff { color: var(--soft-t) !important; }
+.chip span, .date span { background: var(--night-2) !important; border-color: rgba(247, 239, 230, .28) !important; color: var(--cream-t) !important; }
+.chip span i, .date span small { color: var(--soft-t) !important; }
+.chip input:checked + span, .date input:checked + span { background: var(--champ) !important; border-color: var(--champ) !important; color: var(--night) !important; }
+.chip input:checked + span i, .date input:checked + span small { color: var(--night) !important; }
+.choice .box { background: var(--night-2) !important; border-color: rgba(247, 239, 230, .28) !important; color: var(--cream-t) !important; }
+.choice:hover .box { border-color: var(--champ) !important; }
+.choice input:checked + .box { background: var(--champ) !important; border-color: var(--champ) !important; color: var(--night) !important; }
+.choice input:checked + .box b, .choice input:checked + .box .price, .choice input:checked + .box small { color: var(--night) !important; }
+.choice input:checked + .box::after { background-color: var(--night) !important; box-shadow: 0 0 0 1px var(--champ) !important; }
+.stepper li { color: var(--soft-t) !important; }
+.stepper li::before { background: rgba(247, 239, 230, .18) !important; }
+.stepper li.done::before { background: rgba(226, 199, 149, .55) !important; }
+.stepper li.now::before { background: var(--champ) !important; }
+.stepper li.now, .field label, .group > .label { color: var(--champ) !important; }
+.badge.sale, .wa-tag, .badge.soldout { background: var(--champ) !important; color: var(--night) !important; }
+.wa-tag::before { background: var(--night) !important; }
+.stars svg { fill: var(--champ) !important; }
+.pill { filter: none; }
+.st-requested, .st-approved, .st-payment_submitted, .st-confirmed, .st-completed, .st-declined, .st-cancelled { background: var(--wine) !important; color: var(--cream-t) !important; }
+.form-error { color: #FFB4B4 !important; }
+.ok-note, .stock, .sumrow.disc span:last-child { color: #9BE3C0 !important; }
+.mybk.hl { box-shadow: 0 0 0 1px var(--champ) !important; }
+
+/* Forms */
+.field input, .field textarea, .field select, .place-search input, .coupon input, .pay-row input,
+.chat-form input#chatText, .promo-row input, .qty, .qty input, .qty output {
+  background: var(--night) !important; border-color: rgba(247, 239, 230, .3) !important; color: var(--cream-t) !important;
+}
+.qty input, .qty output { border: 0 !important; background: transparent !important; }
+.qty button { color: var(--champ) !important; }
+::placeholder { color: #a8909a; opacity: 1; }
+.field input:focus, .field textarea:focus, .field select:focus, .place-search input:focus, .coupon input:focus,
+.pay-row input:focus, .chat-form input#chatText:focus, .promo-row input:focus, .qty:focus-within { border-color: var(--champ) !important; }
+.summary, .pay, .recap, .loc-summary, .note, .placed, .pnote, .quote-note, .quote-msg { background: var(--wine) !important; border-color: var(--hair-2) !important; color: var(--cream-t) !important; }
+.recap, .pnote, .quote-note, .quote-msg, .loc-summary b, .promo-msg, .travel-note { color: var(--cream-t) !important; }
+.sumrow span:first-child { color: var(--soft-t) !important; }
+.sumrow.adv span:last-child { color: var(--champ) !important; }
+.drop { background: var(--night-2) !important; border-color: rgba(247, 239, 230, .3) !important; }
+.drop:hover, .drop.drag { background: var(--wine) !important; border-color: var(--champ) !important; }
+.drop b { color: var(--champ) !important; }
+details.extra { border-color: rgba(247, 239, 230, .28) !important; }
+details.extra > summary { color: var(--cream-t) !important; }
+details.extra > summary::before { background: var(--wine) !important; color: var(--champ) !important; }
+.step-foot { background: var(--night-2) !important; border-top-color: var(--hair-2) !important; }
+.osm-results { background: var(--night-2) !important; border-color: var(--hair) !important; }
+.osm-results button { color: var(--cream-t) !important; }
+.osm-results button:hover, .osm-results button:focus-visible { background: var(--wine) !important; }
+.toast { background: var(--champ) !important; color: var(--night) !important; }
+.sheet-card, .overlay-card { background: var(--night-2) !important; color: var(--cream-t) !important; }
+.sheet-head { background: var(--wine) !important; }
+.msg.me { background: var(--wine) !important; }
+.msg.them { background: var(--night-2) !important; border-color: var(--hair-2) !important; }
+.chat-form, .chat-preview { background: var(--night-2) !important; border-top-color: var(--hair-2) !important; }
+.pay .qr { background: #fff !important; }
+.cline { border-bottom-color: var(--hair-2) !important; }
+.plist li { border-bottom-color: var(--hair-2) !important; }
+.toc a { background: var(--night-2) !important; color: var(--champ) !important; border-color: var(--hair-2) !important; }
+
+/* Promo band */
+.promo-band { background: var(--wine) !important; border-color: var(--champ) !important; color: var(--cream-t) !important; }
+.promo-badge { background: var(--champ) !important; color: var(--night) !important; }
+.promo-badge small { color: var(--night) !important; }
+.promo-title { color: var(--cream-t) !important; }
+.promo-text { color: var(--cream-t) !important; }
+.promo-ticket { background: var(--night) !important; color: var(--cream-t) !important; border-color: var(--champ) !important; }
+.t-label { border-top-color: var(--hair) !important; color: var(--cream-t) !important; }
+.t-code, .t-code:hover { background: var(--champ) !important; color: var(--night) !important; }
+.t-note { color: var(--champ) !important; }
+.t-bars { background: repeating-linear-gradient(90deg, var(--champ) 0 2px, transparent 2px 4px, var(--champ) 4px 5px, transparent 5px 8px) !important; }
+
+/* Ticker: solid, readable words (no outlined letters) */
+.ticker { background: var(--wine) !important; border-color: var(--hair) !important; }
+.tick-row span, .tick-row span:nth-child(4n+3) { color: var(--cream-t) !important; -webkit-text-stroke: 0 !important; font-weight: 600 !important; }
+.tick-row span:nth-child(4n+3) { color: var(--champ) !important; }
+.tick-row svg { fill: var(--champ) !important; }
+
+/* Footer and bands */
+.site-foot, .foot { background: var(--deep) !important; color: var(--cream-t) !important; border-top: 1px solid var(--hair); }
+.igband { background: var(--wine) !important; color: var(--cream-t) !important; }
+.foot-tag, .foot .muted, .site-foot .copy, .site-foot .muted, .igband p { color: var(--soft-t) !important; }
+.igband h2, .igband h2 em { color: var(--cream-t) !important; }
+.igband h2 em { color: var(--champ) !important; }
+.site-foot .hours li span:last-child { color: var(--champ) !important; }
+.social a { box-shadow: inset 0 0 0 1px var(--hair) !important; }
+.mainnav a { white-space: nowrap; font-size: .74rem !important; }
+.ed-h1 span { font-size: .5em !important; margin-top: .25em; }
+.faq summary::after { color: var(--champ) !important; }
