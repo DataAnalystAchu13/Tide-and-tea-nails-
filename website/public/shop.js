@@ -191,8 +191,8 @@ function renderCart() {
     </div>
     <p class="form-error" id="coError" role="alert" hidden></p>
     <div class="co-foot">
-      <p class="muted small">By placing this order you agree to our <a href="${u("/policies/")}">shipping and returns policy</a>.</p>
-      <button class="btn btn-primary" id="payBtn" ${q.lines.length === 0 || q.errors.length ? "disabled" : ""}>Pay ${money(q.total)}</button>
+      <p class="muted small">Next you'll see our UPI QR code and UPI ID. Pay from any UPI app, then enter the transaction ID. By placing this order you agree to our <a href="${u("/policies/")}">shipping and returns policy</a>.</p>
+      <button class="btn btn-primary" id="payBtn" ${q.lines.length === 0 || q.errors.length ? "disabled" : ""}>Place order · pay ${money(q.total)} by UPI</button>
     </div>
   </form>`;
   bindCart(q);
@@ -265,7 +265,7 @@ async function checkout(q) {
     coError(errText(e, "We couldn't place your order. Please try again."));
   } finally {
     co.busy = false;
-    const b = $("#payBtn"); if (b) { b.disabled = false; b.textContent = `Pay ${money(localQuote().total)}`; }
+    const b = $("#payBtn"); if (b) { b.disabled = false; b.textContent = `Place order · pay ${money(localQuote().total)} by UPI`; }
   }
 }
 
@@ -406,7 +406,7 @@ function orderCard(o, highlight) {
   const upi = o.upi || ordersData.upi || {};
   const date = new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   let action = "";
-  if (o.status === "pending_payment" && o.mode === "razorpay") {
+  if (o.status === "pending_payment" && o.mode === "razorpay" && !upi.id) {
     action = `<div class="pay"><div class="pay-body"><b>Payment pending</b><span class="muted">Complete the payment to confirm your order.</span><div class="pay-row"><button class="btn btn-primary" type="button" data-repay="${esc(o.id)}">Pay ${money(o.total)}</button></div></div></div>`;
   } else if (o.status === "pending_payment") {
     const link = upiLink(o, upi);
@@ -437,7 +437,7 @@ function orderCard(o, highlight) {
 function paintQrs() {
   const draw = () => $$("[data-qr]").forEach((el) => {
     if (el.dataset.drawn || !window.QRCode) return;
-    try { new window.QRCode(el, { text: el.dataset.qr, width: 240, height: 240, colorDark: "#241238", colorLight: "#ffffff" }); el.hidden = false; el.dataset.drawn = "1"; } catch {}
+    try { new window.QRCode(el, { text: el.dataset.qr, width: 240, height: 240, colorDark: "#6B1533", colorLight: "#ffffff" }); el.hidden = false; el.dataset.drawn = "1"; } catch {}
   });
   if (window.QRCode) draw(); else window.addEventListener("load", draw, { once: true });
 }

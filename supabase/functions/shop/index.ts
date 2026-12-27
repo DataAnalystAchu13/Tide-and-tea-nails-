@@ -95,7 +95,8 @@ async function handle(req: Request) {
 
     const { data: cfg } = await db.from("config").select("data").eq("id", "main").maybeSingle();
     const cfgData: any = (cfg as any)?.data ?? {};
-    const useRazorpay = !!(secret("RAZORPAY_KEY_ID") && secret("RAZORPAY_KEY_SECRET"));
+    // The owner takes shop payments by UPI (QR + UPI ID). Razorpay only runs if SHOP_PAYMENT=razorpay is set as well as its keys.
+    const useRazorpay = secret("SHOP_PAYMENT") === "razorpay" && !!(secret("RAZORPAY_KEY_ID") && secret("RAZORPAY_KEY_SECRET"));
     const id = crypto.randomUUID();
     const order: Record<string, unknown> = {
       id, code: code6(), customer_uid: user.id, status: "pending_payment", mode: useRazorpay ? "razorpay" : "upi",
@@ -133,7 +134,7 @@ async function handle(req: Request) {
     if (ref.replace(/\D/g, "").length < 6) throw new UserError("Enter the transaction ID from your UPI app.");
     const { data, error } = await db.from("orders")
       .update({ status: "payment_submitted", payment_ref: ref, payment_submitted_at: new Date().toISOString() })
-      .eq("id", orderId).eq("customer_uid", user.id).eq("status", "pending_payment").eq("mode", "upi")
+      .eq("id", orderId).eq("customer_uid", user.id).eq("status", "pending_payment").in("mode", ["upi", "razorpay"])
       .select("id");
     if (error) throw error;
     if (!data || !data.length) throw new UserError("This order isn't waiting for a UPI payment.", 409);
