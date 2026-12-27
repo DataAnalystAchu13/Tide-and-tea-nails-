@@ -350,7 +350,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta name="apple-mobile-web-app-title" content="Tide &amp; Tea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 ${splash(c) ? `<script>try{if(!sessionStorage.getItem("tt.splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("splash-on");sessionStorage.setItem("tt.splash","1")}}catch(e){}</script>` : ""}
@@ -507,26 +507,18 @@ export function home(c, now) {
   const from = Math.min(...(homeSets.length ? homeSets : c.config.extensionTypes).map((t) => t.price));
   const k = c.site.contact;
   const body = `
-<section class="hero home-hero">
-  <div class="hero-inner">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">${esc(h.eyebrow)}</p>
-        <h1>${rich(h.title)}</h1>
-        <p class="lede">${esc(h.text)}</p>
-        <div class="hero-cta">
-          <a class="btn btn-pink" href="/book/#book">${esc(tx(c, "home.bookButton"))}</a>
-          <a class="btn btn-ghost" href="/shop/">${esc(tx(c, "home.shopButton"))}</a>
-        </div>
-        <p class="hero-note">${showsPrices(c.config) && from > 0 && isFinite(from) ? `Sets from ${money(from)} · ` : ""}home visits across ${esc(serviceArea(c))} · open ${esc((k.hours || [])[0]?.days || "every day")}</p>
-      </div>
-      <div class="hero-art${h.heroImage ? " has-photo" : ""}" aria-hidden="true">
-        ${h.heroImage ? img(h.heroImage, "", "hero-photo", true) : `<img class="logo-badge" src="/logo.webp" alt="" width="320" height="320" fetchpriority="high">`}
-        <svg class="bunny bunny-hero"><use href="#bunny"/></svg>
-        <svg class="sp sp1"><use href="#sparkle"/></svg><svg class="sp sp2"><use href="#sparkle"/></svg><svg class="sp sp3"><use href="#sparkle"/></svg>
-      </div>
+<section class="ed-hero" aria-labelledby="edTitle">
+  <div class="ed-copy">
+    <p class="ed-eyebrow">Nail extensions · Home visits · Press-ons</p>
+    <h1 id="edTitle" class="ed-h1">Nails that turn heads.<span>with the tide</span></h1>
+    <p class="ed-body">Gel-X, acrylic, PolyGel and BIAB sets done at your home across Chennai, plus reusable custom press-ons shipped anywhere in India.</p>
+    <div class="ed-cta">
+      <a class="ed-btn" href="/book/#book">Book a home visit</a>
+      <a class="ed-link" href="/shop/">Shop press-ons</a>
     </div>
+    <p class="ed-note">${showsPrices(c.config) && from > 0 && isFinite(from) ? `Sets from ${money(from)} · ` : ""}open Monday to Sunday</p>
   </div>
+  <figure class="ed-photo">${img(h.heroImage || "/work/set-02.webp", h.heroImage ? "A Tide & Tea nail set" : "A client's hand with glossy burgundy almond nails over bridal mehendi", "", true)}</figure>
 </section>
 ${ticker(c)}
 ${promoBand(c)}
@@ -937,7 +929,7 @@ export function hi(c) {
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>/* Seen the card before? Go straight on. */try{var t=new URLSearchParams(location.search).get("to")||"/";if(!/^\\/(?!\\/)/.test(t))t="/";window.__hiTo=t;if(localStorage.getItem("tt.hi.seen"))location.replace(t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Pacifico&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 </head><body class="is-hi">${SPRITE}${body}
