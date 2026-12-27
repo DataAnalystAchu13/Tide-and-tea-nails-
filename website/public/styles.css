@@ -1414,3 +1414,67 @@ h2 em, .sec-head h2 em { color: var(--hot); }
   .promo-sec.compact .promo-ticket { margin-top: 0; flex-direction: column; align-items: stretch; text-align: center; padding: 8px; gap: 4px; }
   .promo-sec.compact .promo-ticket .t-label { text-align: center; }
 }
+
+/* =====================================================================
+   Gloss pass (Dec 2026): the poster's liquid shine. Bubbly glossy script,
+   pill highlights on buttons, shiny bubbles, glassy cards.
+   ===================================================================== */
+:root { --bubbly: "Pacifico", "Allura", cursive; }
+.hero h1 em, .pagehead h1 em, .promo-title em, h2 em, .igband h2 em {
+  font-family: var(--bubbly); font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none;
+  font-size: .82em; padding: 0 .12em .1em;
+  background: linear-gradient(180deg, #ffffff 0%, #ffd6ea 16%, #ff8fca 38%, #f0388f 60%, #c2156a 76%, #ff74bb 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1.5px 0 rgba(255, 255, 255, .9)) drop-shadow(0 3px 0 #9c0f53) drop-shadow(0 10px 14px rgba(70, 0, 35, .45));
+}
+h2 em { filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 0 #b5125f) drop-shadow(0 6px 8px rgba(156, 15, 83, .3)); }
+.promo-title em { font-size: .95em; }
+@media (max-width: 600px) { .hero h1 em { display: inline-block; margin-top: 6px; } }
+
+/* Glossy pills: a hard white shine on the top half */
+.btn-pink, .hero .btn-pink, .pagehead .btn-pink, .btn-primary, .site-head .btn-pink, .site-head .btn, .t-code {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, .18) 48%, rgba(255, 255, 255, 0) 52%), var(--gloss);
+}
+.t-code { background-image: linear-gradient(180deg, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .25) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #ffa8d4, #ff6fb5);
+  box-shadow: inset 0 -2px 0 rgba(160, 20, 90, .25), 0 6px 14px -8px rgba(200, 20, 106, .8); }
+.chip input:checked + span, .stepper li.now::before {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .12) 48%, rgba(255, 255, 255, 0) 52%), var(--gloss); }
+.promo-badge { background: linear-gradient(170deg, #fff0b8 0%, #ffd06a 25%, var(--gold) 55%, #d98a12 80%, #ffd77a 100%); }
+
+/* Shiny bubbles floating on the magenta surfaces */
+.hero, .pagehead {
+  background: url("/liquid.svg") no-repeat left -60px top -70px / 300px auto,
+    url("/bubble.svg") no-repeat right 30% top 26px / 26px, url("/bubble.svg") no-repeat right 8% bottom 140px / 40px,
+    url("/bubble.svg") no-repeat left 46% bottom 70px / 16px,
+    var(--magenta-sky);
+  background-color: var(--mag-800);
+}
+.promo-band .blob { background: url("/bubble.svg") no-repeat center / contain; opacity: 1; }
+.site-foot, .foot { background: url("/liquid.svg") no-repeat right -80px bottom -90px / 280px auto, url("/bubble.svg") no-repeat left 6% top 30px / 22px, var(--magenta-sky); }
+@media (max-width: 600px) {
+  .hero, .pagehead { background-size: 200px auto, 18px, 26px, 12px, auto, auto, auto, auto;
+    background-position: left -50px top -50px, right 10% top 20px, right 4% bottom 90px, left 40% bottom 56px, 0 0, 0 0, 0 0, 0 0; }
+}
+
+/* Glassy cards: a soft sheen across the top */
+.card, .svc, .review, .postcard, .price-card { position: relative; }
+.svc::after, .review::after, .price-card::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 46%; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0));
+}
+
+/* WhatsApp review screenshots, untouched, in phone-shaped frames */
+.wa-block { margin-top: 26px; }
+.wa-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 800 .8rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--mag-700); }
+.wa-title svg { width: 14px; height: 14px; fill: var(--gold); }
+.wa-shots { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 18px; -webkit-overflow-scrolling: touch; }
+.wa-shot { -webkit-appearance: none; appearance: none; flex: none; width: 220px; padding: 6px; border: 0; cursor: zoom-in; scroll-snap-align: start;
+  border-radius: 28px; background: linear-gradient(160deg, #ff9fcf, var(--hot) 45%, var(--mag-800));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 18px 30px -18px rgba(122, 10, 65, .8); }
+.wa-shot img { width: 100%; height: auto; border-radius: 22px; display: block; }
+.wa-shot:nth-child(odd) { transform: rotate(-1.2deg); }
+.wa-shot:nth-child(even) { transform: rotate(1.2deg); }
+@media (max-width: 600px) { .wa-shot { width: 64vw; } }
+.set-view img { height: auto; }
+.wa-shot img { aspect-ratio: 720 / 1250; object-fit: cover; object-position: top; background: #0b141a; }

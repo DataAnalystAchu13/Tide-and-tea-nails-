@@ -83,6 +83,8 @@ val SITE_PAGES = listOf(
             F.Bool("texts.show.reviews", "Show reviews", default = true),
             F.Text("texts.home.reviewsTitle", "Heading", hint = "Kind *words*"),
             F.Text("texts.home.reviewsLink", "Link text", hint = "All reviews"),
+            F.Images("reviewShots", "WhatsApp review screenshots (shown as they are)", max = 20),
+            F.Note("Hide phone numbers before you add a screenshot. They show on the home page and the Reviews page; tap one to see it big."),
         )),
         FormSection("Blog", listOf(
             F.Bool("texts.show.blog", "Show blog posts", default = true),
