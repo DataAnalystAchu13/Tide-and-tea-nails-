@@ -1,7 +1,7 @@
 // Page templates for the static site. Every value from Firestore goes through esc() or md().
 import { esc, md, plain } from "./md.mjs";
 import { displayPrice, saleActive } from "../../supabase/functions/_shared/pricing.mjs";
-import { priceListHtml } from "../public/defaults.js";
+import { priceListHtml, setPrice, showsPrices } from "../public/defaults.js";
 
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 0c.6 6.3 5.7 11.4 12 12-6.3.6-11.4 5.7-12 12-.6-6.3-5.7-11.4-12-12C6.3 11.4 11.4 6.3 12 0z"/></symbol>
@@ -136,8 +136,7 @@ function salonLd(c) {
       name: "Nail extensions",
       itemListElement: c.config.extensionTypes.map((t) => ({
         "@type": "Offer",
-        price: t.price,
-        priceCurrency: "INR",
+        ...(Number(t.price) > 0 && showsPrices(c.config) ? { price: t.price, priceCurrency: "INR" } : {}),
         itemOffered: { "@type": "Service", name: t.name, description: t.description || "" },
       })),
     },
@@ -156,8 +155,53 @@ const crumbs = (c, items) => ({
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: absUrl(c, path) })),
 });
 
+/* ---------- New Year offer (or any promo the owner sets in the app) ---------- */
+/** The promo when it's switched on and not past its end date at build time; site.js re-checks the date. */
+function promoOf(c, now = Date.now()) {
+  const p = c.site.promo || {};
+  if (!p.enabled || !p.code) return null;
+  const end = p.endsAt ? Date.parse(`${String(p.endsAt).slice(0, 10)}T23:59:59+05:30`) : null;
+  return end && now > end ? null : p;
+}
+const promoEnds = (p) => (p.endsAt ? new Date(`${String(p.endsAt).slice(0, 10)}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "");
+const promoHref = (p) => `/book/?code=${encodeURIComponent(p.code)}#book`;
+
+/** The poster as a band: gold badge, script title, the code on a ticket. compact = booking page. */
+function promoBand(c, compact = false) {
+  const p = promoOf(c);
+  if (!p) return "";
+  const ends = promoEnds(p);
+  const [big, small] = String(p.percent || "20% off").split(/\s+(?=off$)/i);
+  return `<section class="promo-sec${compact ? " compact" : ""}" data-promo data-ends="${esc(p.endsAt || "")}"><div class="wrap">
+  <div class="promo-band">
+    <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><span class="blob b3" aria-hidden="true"></span>
+    <svg class="sp sp1" aria-hidden="true"><use href="#sparkle"/></svg><svg class="sp sp2" aria-hidden="true"><use href="#sparkle"/></svg><svg class="sp sp3" aria-hidden="true"><use href="#sparkle"/></svg>
+    <div class="promo-badge" aria-hidden="true"><span class="bow"></span><small>${esc(p.badge || "Offer")}</small><b>${esc(big)}</b><small>${esc(small || "")}</small></div>
+    <div class="promo-copy">
+      ${ends ? `<p class="promo-till">Till ${esc(ends)}</p>` : ""}
+      <h2 class="promo-title">${rich(p.title || "Manicure *Day*")}</h2>
+      <p class="promo-text">${esc(p.text || "")}</p>
+      ${compact ? "" : `<a class="btn btn-pink" href="${esc(promoHref(p))}">${esc(p.button || "Book before it's gone")}</a>`}
+    </div>
+    <div class="promo-ticket">
+      <img src="/logo.webp" alt="" width="44" height="44">
+      <span class="t-label">Use promo code</span>
+      <button type="button" class="t-code" data-copy-code="${esc(p.code)}" aria-label="Copy promo code ${esc(p.code)}">${esc(p.code)}</button>
+      <span class="t-note">${esc(p.note || "Limited slots only")}</span>
+      <span class="t-bars" aria-hidden="true"></span>
+    </div>
+  </div>
+</div></section>`;
+}
+
 /* ---------- layout ---------- */
 function offerStrip(c) {
+  const p = promoOf(c);
+  if (p) {
+    const ends = promoEnds(p);
+    return `<div class="offer offer-promo" data-sale data-starts="" data-ends="${esc(p.endsAt || "")}">
+  <svg aria-hidden="true"><use href="#sparkle"/></svg><a href="${esc(promoHref(p))}">${esc(p.strip || `${p.badge || "Offer"}: ${p.percent || ""} with code ${p.code}`)}${ends ? ` · till ${esc(ends)}` : ""}</a><svg aria-hidden="true"><use href="#sparkle"/></svg></div>`;
+  }
   const s = c.site.sale;
   const text = s.enabled ? `${s.label ? s.label + ": " : ""}${s.percent}% off every press-on set` : c.site.home.offerText;
   if (!text) return "";
@@ -291,7 +335,7 @@ function customPressonCard(c) {
     <span class="pcard-custom-cta">Design yours</span>
   </div>
   <h3>${esc(t.name)}</h3>
-  <p class="pprice"><b>From ${money(t.price)}</b> <small class="muted">Book your set</small></p>
+  <p class="pprice"><b>${setPrice(t, c.config, "From ")}</b> <small class="muted">Book your set</small></p>
 </a>`;
 }
 
@@ -411,7 +455,7 @@ export function home(c, now) {
           <a class="btn btn-pink" href="/book/#book">${esc(tx(c, "home.bookButton"))}</a>
           <a class="btn btn-ghost" href="/shop/">${esc(tx(c, "home.shopButton"))}</a>
         </div>
-        <p class="hero-note">Sets from ${money(from)} · home visits across ${esc(serviceArea(c))} · open ${esc((k.hours || [])[0]?.days || "every day")}</p>
+        <p class="hero-note">${showsPrices(c.config) && from > 0 && isFinite(from) ? `Sets from ${money(from)} · ` : ""}home visits across ${esc(serviceArea(c))} · open ${esc((k.hours || [])[0]?.days || "every day")}</p>
       </div>
       <div class="hero-art${h.heroImage ? " has-photo" : ""}" aria-hidden="true">
         ${h.heroImage ? img(h.heroImage, "", "hero-photo", true) : `<img class="logo-badge" src="/logo.webp" alt="" width="320" height="320" fetchpriority="high">`}
@@ -421,10 +465,10 @@ export function home(c, now) {
     </div>
   </div>
 </section>
-
+${promoBand(c)}
 ${shows(c, "services") ? `<section class="section"><div class="wrap">
   <div class="sec-head"><h2>${rich(tx(c, "home.servicesTitle"))}</h2><a class="more" href="/services/">${esc(tx(c, "home.servicesLink"))}</a></div>
-  <div class="svc-grid">${c.config.extensionTypes.slice(0, 6).map((t) => `<a class="svc card" href="/book/#book"><h3>${esc(t.name)}</h3><p>${esc(t.description || "")}</p><span class="svc-price">from ${money(t.price)}</span></a>`).join("")}</div>
+  <div class="svc-grid">${c.config.extensionTypes.slice(0, 6).map((t) => `<a class="svc card" href="/book/#book"><h3>${esc(t.name)}</h3><p>${esc(t.description || "")}</p><span class="svc-price">${setPrice(t, c.config, "from ")}</span></a>`).join("")}</div>
 </div></section>` : ""}
 
 ${shopPicks.length && shows(c, "shop") ? `<section class="section"><div class="wrap">
@@ -769,6 +813,7 @@ export function policies(c) {
 
 export function book(c, partial) {
   const body = `${pageHead(tx(c, "pages.book.eyebrow"), tx(c, "pages.book.title"), tx(c, "pages.book.text"), `<div class="hero-cta"><a class="btn btn-ghost btn-sm" href="#mine" id="navMine" hidden>My bookings</a><a class="btn btn-ghost btn-sm" href="#prices">Price list</a></div>`)}
+${promoBand(c, true)}
 ${partial.replace('id="book"', `id="book" data-area="${esc(serviceArea(c))}" data-wa="${esc(c.site.contact.whatsapp || c.site.contact.phone || "")}"`)}`;
   return {
     path: "/book/",

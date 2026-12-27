@@ -31,7 +31,17 @@ data class Price(
     val travel: Int = 0,
     val total: Int = 0,
     val advance: Int = 0,
-)
+    /** Before the promo discount. 0 on bookings made before promo codes existed. */
+    val subtotal: Int = 0,
+    val discount: Int = 0,
+    /** Promo code the client used, e.g. NEWYEAR20, or "". */
+    val coupon: String = "",
+    /** Prices were hidden or the set has no fixed price: the owner sets the total on approval. */
+    val quoteOnly: Boolean = false,
+) {
+    /** Total for lists: "₹1,840", or "Set price" while the owner still has to quote. */
+    val label: String get() = if (quoteOnly && total <= 0) "Set price" else money(total)
+}
 
 data class Place(val lat: Double, val lng: Double, val address: String) {
     /** Opens a pin in Google Maps (app if installed, browser otherwise). */
@@ -112,6 +122,10 @@ data class Booking(
                     travel = p?.int("travel") ?: 0,
                     total = p?.int("total") ?: 0,
                     advance = p?.int("advance") ?: 0,
+                    subtotal = p?.int("subtotal") ?: 0,
+                    discount = p?.int("discount") ?: 0,
+                    coupon = p?.str("coupon") ?: "",
+                    quoteOnly = p?.str("quoteOnly") == "true",
                 ),
                 status = BookingStatus.from(r.strOrNull("status")),
                 ownerNote = r.str("owner_note"),

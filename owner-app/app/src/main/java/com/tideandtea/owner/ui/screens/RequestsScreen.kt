@@ -70,7 +70,13 @@ import com.tideandtea.owner.ui.theme.Royal
 
 private data class Filter(val label: String, val statuses: Set<BookingStatus>?)
 
+/** Bookings that still take a slot: not paid yet, paid, or confirmed. */
+private val ACTIVE = setOf(BookingStatus.REQUESTED, BookingStatus.APPROVED, BookingStatus.PAYMENT_SUBMITTED, BookingStatus.CONFIRMED)
+private const val SCHEDULE = "Schedule"
+
 private val FILTERS = listOf(
+    // Day by day from today: every booking that still takes a slot.
+    Filter(SCHEDULE, ACTIVE),
     // Clients pay the advance straight after booking, so paid requests come first.
     Filter("Paid · confirm", setOf(BookingStatus.PAYMENT_SUBMITTED)),
     Filter("Not paid yet", setOf(BookingStatus.REQUESTED, BookingStatus.APPROVED)),
@@ -128,7 +134,8 @@ fun RequestsScreen(
                     },
                 ) {
                     FILTERS.forEachIndexed { i, f ->
-                        val count = f.statuses?.let { s -> bookings?.count { it.status in s } } ?: 0
+                        val count = if (f.label == SCHEDULE) bookings?.count { it.status in ACTIVE && it.date >= today() } ?: 0
+                            else f.statuses?.let { s -> bookings?.count { it.status in s } } ?: 0
                         Tab(
                             selected = tab == i, onClick = { tab = i },
                             selectedContentColor = Color.White, unselectedContentColor = Color.White.copy(alpha = 0.65f),
@@ -148,6 +155,10 @@ fun RequestsScreen(
             bookings == null -> Box(Modifier.padding(pad).fillMaxWidth()) { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             else -> {
                 val f = FILTERS[tab]
+                if (f.label == SCHEDULE) {
+                    ScheduleList(bookings, Modifier.padding(pad), onOpen)
+                    return@Scaffold
+                }
                 val shown = bookings.filter { f.statuses == null || it.status in f.statuses }
                     .let { list -> if (f.statuses == setOf(BookingStatus.CONFIRMED)) list.sortedWith(compareBy({ it.date }, { it.slot })) else list }
                 if (shown.isEmpty()) EmptyState(f.label, Modifier.padding(pad))
@@ -163,6 +174,41 @@ fun RequestsScreen(
     }
 }
 
+private fun today(): String = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).toString()
+
+/** Upcoming bookings grouped by day, earliest first, with the time slots in order. */
+@Composable
+private fun ScheduleList(bookings: List<Booking>, modifier: Modifier, onOpen: (Booking) -> Unit) {
+    val from = today()
+    val days = bookings.filter { it.status in ACTIVE && it.date >= from }
+        .sortedWith(compareBy({ it.date }, { it.slot }))
+        .groupBy { it.date }
+    if (days.isEmpty()) { EmptyState(SCHEDULE, modifier); return }
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        days.forEach { (date, list) ->
+            item(key = "day-$date") {
+                val head = runCatching {
+                    val d = java.time.LocalDate.parse(date)
+                    when (date) {
+                        from -> "Today · "
+                        java.time.LocalDate.parse(from).plusDays(1).toString() -> "Tomorrow · "
+                        else -> ""
+                    } + d.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.ENGLISH))
+                }.getOrDefault(date)
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(head, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                    Text("${list.size} booking" + if (list.size > 1) "s" else "", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(list, key = { it.id }) { b -> BookingCard(b) { onOpen(b) } }
+        }
+    }
+}
+
 @Composable
 private fun EmptyState(tab: String, modifier: Modifier) {
     Column(
@@ -174,7 +220,11 @@ private fun EmptyState(tab: String, modifier: Modifier) {
         Spacer(Modifier.height(12.dp))
         Text("All clear", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Text(
-            if (tab == "New") "New requests from the website appear here the moment they're sent." else "Nothing in \"$tab\" right now.",
+            when (tab) {
+                "New" -> "New requests from the website appear here the moment they're sent."
+                SCHEDULE -> "No upcoming bookings yet. New ones from the website appear here by date."
+                else -> "Nothing in \"$tab\" right now."
+            },
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
     }
@@ -205,7 +255,7 @@ private fun BookingCard(b: Booking, onClick: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(b.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(money(b.price.total), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(b.price.label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             }
             Text(
                 listOfNotNull(b.extension?.name, b.length?.name).joinToString(" · "),
@@ -218,7 +268,13 @@ private fun BookingCard(b: Booking, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            StatusPill(b.status, Modifier.padding(top = 4.dp))
+            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatusPill(b.status)
+                if (b.price.coupon.isNotBlank()) Text(
+                    b.price.coupon, style = MaterialTheme.typography.labelSmall, color = Plum,
+                    modifier = Modifier.clip(CircleShape).background(Pink).padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
         }
     }
 }

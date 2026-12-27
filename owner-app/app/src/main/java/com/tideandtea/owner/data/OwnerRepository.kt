@@ -90,6 +90,20 @@ class OwnerRepository(private val supabase: SupabaseClient = Supa.client) {
         }.decodeList<JsonObject>().map(Booking::from)
     }
 
+    /** The price with a new total and advance, keeping the promo code and the breakdown. */
+    private fun priceJson(b: Booking, total: Int, advance: Int) = buildJsonObject {
+        put("base", b.price.base)
+        put("length", b.price.length)
+        put("addOns", b.price.addOns)
+        put("travel", b.price.travel)
+        put("total", total)
+        put("advance", advance)
+        put("subtotal", b.price.subtotal)
+        put("discount", b.price.discount)
+        put("coupon", b.price.coupon)
+        put("quoteOnly", b.price.quoteOnly)
+    }
+
     private suspend fun update(b: Booking, values: JsonObject) {
         supabase.from("bookings").update(values) { filter { eq("id", b.id) } }
     }
@@ -98,14 +112,7 @@ class OwnerRepository(private val supabase: SupabaseClient = Supa.client) {
     suspend fun approve(b: Booking, total: Int, advance: Int, note: String) {
         update(b, buildJsonObject {
             put("status", BookingStatus.APPROVED.key)
-            put("price", buildJsonObject {
-                put("base", b.price.base)
-                put("length", b.price.length)
-                put("addOns", b.price.addOns)
-                put("travel", b.price.travel)
-                put("total", total)
-                put("advance", advance)
-            })
+            put("price", priceJson(b, total, advance))
             put("owner_note", note)
         })
     }
@@ -129,14 +136,7 @@ class OwnerRepository(private val supabase: SupabaseClient = Supa.client) {
             put("status", BookingStatus.CONFIRMED.key)
             // The client paid before the owner reviewed, so the final total (travel, "price varies"
             // add-ons) is set here. The advance stays what they actually paid.
-            if (total != b.price.total) put("price", buildJsonObject {
-                put("base", b.price.base)
-                put("length", b.price.length)
-                put("addOns", b.price.addOns)
-                put("travel", b.price.travel)
-                put("total", total)
-                put("advance", b.price.advance)
-            })
+            if (total != b.price.total) put("price", priceJson(b, total, b.price.advance))
             if (note.isNotBlank()) put("owner_note", note)
         })
     }

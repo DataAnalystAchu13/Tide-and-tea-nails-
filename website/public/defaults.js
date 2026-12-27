@@ -43,7 +43,10 @@ export const DEFAULT_CONFIG = {
   advancePercent: 30,
   upiId: "9043450513@upi",
   upiName: "Tide and Tea Nails",
-  whatsapp: ""
+  whatsapp: "",
+  // false hides every price on the website: clients see "Our artist will tell you the price"
+  // and the owner sets the price when she approves the request.
+  showPrices: true
 };
 
 export function mergeConfig(remote) {
@@ -64,14 +67,35 @@ export function travelCharge(cfg, km) {
   return last.charge + Math.ceil(km - last.upToKm) * cfg.travel.perKmBeyond;
 }
 
-export function quote(cfg, d) {
-  const base = d.extension ? d.extension.price : 0;
-  const length = d.length ? d.length.price : 0;
+/** True when the website shows prices at all (the owner can switch them off in the app). */
+export const showsPrices = (cfg) => cfg.showPrices !== false;
+
+/** What a coupon takes off a subtotal, or 0 when the subtotal is under its minimum. */
+export function couponOff(coupon, subtotal) {
+  if (!coupon || !(subtotal > 0) || subtotal < (Number(coupon.minOrder) || 0)) return 0;
+  let d = coupon.type === "flat" ? Number(coupon.value) || 0 : Math.floor((subtotal * Math.min(100, Number(coupon.value) || 0)) / 100);
+  if (Number(coupon.maxDiscount) > 0) d = Math.min(d, Number(coupon.maxDiscount));
+  return Math.max(0, Math.min(d, subtotal));
+}
+
+/**
+ * The booking estimate. quoteOnly means the artist sets the price (prices are hidden, or the
+ * chosen set has no fixed price): the total and advance are then 0 until the owner approves.
+ * unpriced lists picked items with no fixed price ("price varies"), added on approval.
+ */
+export function quote(cfg, d, coupon = null) {
+  const base = d.extension ? Number(d.extension.price) || 0 : 0;
+  const length = d.length ? Number(d.length.price) || 0 : 0;
   const addOns = (d.addOns || []).reduce((s, a) => s + (Number(a.price) || 0), 0);
   const travel = d.mode === "home" ? travelCharge(cfg, d.distanceKm) : 0;
-  const total = base + length + addOns + travel;
+  const subtotal = base + length + addOns + travel;
+  const quoteOnly = !showsPrices(cfg) || Boolean(d.extension && !base);
+  const unpriced = (d.addOns || []).filter((a) => !(Number(a.price) > 0)).map((a) => a.name);
+  const code = coupon ? String(coupon.code || "") : "";
+  const discount = quoteOnly ? 0 : couponOff(coupon, subtotal);
+  const total = quoteOnly ? 0 : subtotal - discount;
   const advance = Math.ceil((total * cfg.advancePercent) / 100 / 10) * 10;
-  return { base, length, addOns, travel, total, advance };
+  return { base, length, addOns, travel, subtotal, discount, coupon: code, total, advance, quoteOnly, unpriced };
 }
 
 export function distanceKm(a, b) {
@@ -84,8 +108,13 @@ export function distanceKm(a, b) {
 const escHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const rupees = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
-/** How an add-on's price reads: "+₹300", or "Price varies" when it has no fixed price. */
-export const addOnPrice = (a) => (Number(a.price) > 0 ? "+" + rupees(a.price) : "Price varies");
+export const ARTIST_QUOTES = "Our artist will tell you the price directly";
+
+/** How an add-on's price reads: "+₹300", or "Price varies" when it has no fixed price or prices are hidden. */
+export const addOnPrice = (a, cfg) => (Number(a.price) > 0 && (!cfg || showsPrices(cfg)) ? "+" + rupees(a.price) : "Price varies");
+
+/** How a set's price reads: "₹1,500", or "Artist quotes" when it has no fixed price or prices are hidden. */
+export const setPrice = (t, cfg, prefix = "") => (Number(t.price) > 0 && (!cfg || showsPrices(cfg)) ? prefix + rupees(t.price) : "Artist quotes");
 
 /**
  * The price list, shared by the services page, area pages and the booking page so they never
@@ -93,7 +122,8 @@ export const addOnPrice = (a) => (Number(a.price) > 0 ? "+" + rupees(a.price) : 
  */
 export function priceListHtml(cfg) {
   const li = (name, amt, sub = "") => `<li><span>${escHtml(name)}</span><span class="amt">${amt}</span>${sub ? `<small>${escHtml(sub)}</small>` : ""}</li>`;
-  const lengthNote = (cfg.lengths || []).every((l) => !Number(l.price))
+  const lengthNote = !showsPrices(cfg) ? ""
+    : (cfg.lengths || []).every((l) => !Number(l.price))
     ? `<p class="pnote">Every length is included. No extra charge for long nails.</p>`
     : `<ul class="plist">${cfg.lengths.map((l) => li(`${l.name} length`, l.price ? "+" + rupees(l.price) : "Included")).join("")}</ul>`;
   let travel;
@@ -106,9 +136,11 @@ export function priceListHtml(cfg) {
   } else {
     travel = `<p>${escHtml(cfg.travel.note)}</p>`;
   }
-  return `<div class="price-grid">
-    <div class="card price-card"><h3>Extensions</h3><ul class="plist">${cfg.extensionTypes.map((t) => li(t.name, rupees(t.price), t.description)).join("")}</ul>${lengthNote}</div>
-    <div class="card price-card"><h3>Add-ons</h3><ul class="plist">${cfg.addOns.map((a) => li(a.name, addOnPrice(a))).join("")}</ul></div>
+  const quoteNote = !showsPrices(cfg) || cfg.extensionTypes.some((t) => !(Number(t.price) > 0))
+    ? `<p class="pnote quote-note">${escHtml(ARTIST_QUOTES)} after seeing your inspo and nails, on WhatsApp.</p>` : "";
+  return `${quoteNote}<div class="price-grid">
+    <div class="card price-card"><h3>Extensions</h3><ul class="plist">${cfg.extensionTypes.map((t) => li(t.name, setPrice(t, cfg), t.description)).join("")}</ul>${lengthNote}</div>
+    <div class="card price-card"><h3>Add-ons</h3><ul class="plist">${cfg.addOns.map((a) => li(a.name, addOnPrice(a, cfg))).join("")}</ul></div>
     <div class="card price-card visit-card"><h3>Home visits</h3>${travel}
       <p class="muted">An advance of ${Number(cfg.advancePercent) || 0}% paid when you book holds your slot. The balance is paid on the day.</p></div>
   </div>`;
