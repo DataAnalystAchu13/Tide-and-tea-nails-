@@ -332,7 +332,7 @@ export function layout(c, { path, title, description, body, jsonld = [], noindex
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${esc(url)}">`}
-<meta name="theme-color" content="#1A0A10">
+<meta name="theme-color" content="#5C0F2B">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(c.site.brand.name)}">
 <meta property="og:title" content="${esc(fullTitle)}">
@@ -350,7 +350,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta name="apple-mobile-web-app-title" content="Tide &amp; Tea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 ${splash(c) ? `<script>try{if(!sessionStorage.getItem("tt.splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("splash-on");sessionStorage.setItem("tt.splash","1")}}catch(e){}</script>` : ""}
@@ -932,11 +932,11 @@ export function hi(c) {
 <meta property="og:description" content="${esc(c.site.brand.tagline)}">
 <meta property="og:image" content="${esc(absUrl(c, "/logo.png"))}">
 <meta property="og:url" content="${esc(absUrl(c, "/hi/"))}">
-<meta name="theme-color" content="#1A0A10">
+<meta name="theme-color" content="#5C0F2B">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>/* Seen the card before? Go straight on. */try{var t=new URLSearchParams(location.search).get("to")||"/";if(!/^\\/(?!\\/)/.test(t))t="/";window.__hiTo=t;if(localStorage.getItem("tt.hi.seen"))location.replace(t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 </head><body class="is-hi">${SPRITE}${body}
