@@ -89,6 +89,7 @@ export function priceOrder({ items, products, site, coupon = null, couponCode = 
     const p = products[it.productId];
     const qty = Math.min(MAX_QTY, Math.max(1, Math.floor(Number(it.qty) || 1)));
     if (!p || p.visible === false) { errors.push({ productId: it.productId, reason: "This item is no longer available." }); continue; }
+    if (!(whole(p.price) > 0)) { errors.push({ productId: it.productId, reason: "Our artist will tell you the price for this set. Message us on WhatsApp." }); continue; }
     if (!inStock(p, qty)) { errors.push({ productId: it.productId, reason: whole(p.stock) > 0 ? `Only ${whole(p.stock)} left.` : "Sold out." }); continue; }
     if (Array.isArray(p.sizes) && p.sizes.length && it.size && !p.sizes.includes(it.size)) {
       errors.push({ productId: it.productId, reason: "Pick a size again." }); continue;

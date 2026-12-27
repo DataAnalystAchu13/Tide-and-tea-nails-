@@ -82,3 +82,15 @@ test("booking quote: promo code, minimum order, artist-quoted sets and hidden pr
   const html = priceListHtml(hidden);
   assert.ok(!html.includes("₹1,500") && html.includes("Artist quotes") && html.includes("Our artist will tell you the price directly"));
 });
+
+test("press-on set with no price says the artist will tell it and links to WhatsApp", async () => {
+  const { loadContent } = await import("./content.mjs");
+  const { product } = await import("./render.mjs");
+  const c = await loadContent();
+  const p = { id: "x1", slug: "ask-set", name: "Ask set", description: "Pretty.", price: 0, stock: 0, madeToOrder: true, images: [], sizes: ["S", "M"] };
+  const out = product(c, p, Date.now());
+  const html = typeof out === "string" ? out : out.html || out.body || JSON.stringify(out);
+  assert.ok(html.includes("Our artist will tell you the price directly"));
+  assert.ok(html.includes("Ask the price on WhatsApp") && !html.includes("data-add"));
+  assert.ok(!html.includes("₹0"));
+});
