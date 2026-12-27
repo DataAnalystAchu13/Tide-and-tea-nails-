@@ -139,7 +139,7 @@ export function priceListHtml(cfg) {
   const quoteNote = !showsPrices(cfg) || cfg.extensionTypes.some((t) => !(Number(t.price) > 0))
     ? `<p class="pnote quote-note">${escHtml(ARTIST_QUOTES)} after seeing your inspo and nails, on WhatsApp.</p>` : "";
   return `${quoteNote}<div class="price-grid">
-    <div class="card price-card"><h3>Extensions</h3><ul class="plist">${cfg.extensionTypes.map((t) => li(t.name, setPrice(t, cfg), t.description)).join("")}</ul>${lengthNote}</div>
+    <div class="card price-card"><h3>Extensions</h3><ul class="plist">${cfg.extensionTypes.filter((t) => !(t.id === "pressons" || /press[\s-]?on/i.test(t.name || ""))).map((t) => li(t.name, setPrice(t, cfg), t.description)).join("")}</ul>${lengthNote}</div>
     <div class="card price-card"><h3>Add-ons</h3><ul class="plist">${cfg.addOns.map((a) => li(a.name, addOnPrice(a, cfg))).join("")}</ul></div>
     <div class="card price-card visit-card"><h3>Home visits</h3>${travel}
       <p class="muted">An advance of ${Number(cfg.advancePercent) || 0}% paid when you book holds your slot. The balance is paid on the day.</p></div>
