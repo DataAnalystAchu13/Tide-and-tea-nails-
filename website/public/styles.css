@@ -1374,3 +1374,43 @@ h2 em, .sec-head h2 em { color: var(--hot); }
 .set-view::backdrop { background: rgba(60, 0, 30, .75); }
 .set-view img { display: block; width: min(92vw, 720px); max-height: 90vh; object-fit: contain; }
 .set-view .icon-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; font-size: 1.6rem; cursor: pointer; }
+
+/* Offer band on phones: one tidy card. Title on top, badge beside the text,
+   the code as a single ticket row, full-width button. */
+@media (max-width: 760px) {
+  .promo-sec { padding: 20px 0 4px; }
+  .promo-band {
+    grid-template-columns: 88px 1fr;
+    grid-template-areas: "till till" "title title" "badge text" "ticket ticket" "btn btn";
+    gap: 0 14px; padding: 20px 16px 18px; text-align: left;
+  }
+  .promo-copy { display: contents; }
+  .promo-till { grid-area: till; text-align: center; font-size: .72rem; }
+  .promo-title { grid-area: title; text-align: center; font-size: 2.1rem; margin-bottom: 14px; white-space: nowrap; }
+  .promo-badge { grid-area: badge; align-self: center; width: 88px; height: 88px; transform: rotate(-6deg); }
+  .promo-badge b { font-size: 1.6rem; }
+  .promo-badge small { font-size: .52rem; }
+  .promo-text { grid-area: text; align-self: center; margin: 0; font-size: .92rem; line-height: 1.45; }
+  .promo-ticket {
+    grid-area: ticket; width: auto; justify-self: stretch; transform: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 16px; padding: 8px 8px 8px 14px; border-radius: 14px; border: 2px dashed #f6a8cd;
+  }
+  .promo-ticket::before, .promo-ticket img, .promo-ticket .t-bars, .promo-ticket .t-note { display: none; }
+  .promo-ticket .t-label { border: 0; padding: 0; width: auto; text-align: left; font-size: .68rem; line-height: 1.2; }
+  .promo-ticket .t-code { min-height: 42px; font-size: 1.05rem; padding: 4px 16px; }
+  .promo-copy .btn { grid-area: btn; width: 100%; margin-top: 12px; min-height: 48px; font-size: .78rem; letter-spacing: .08em; white-space: nowrap; }
+  .promo-band .b1 { width: 70px; height: 70px; left: -26px; bottom: -30px; }
+  .promo-band .b2 { left: auto; right: 18%; top: 10px; width: 16px; height: 16px; }
+  .promo-band .b3 { width: 40px; height: 40px; right: -12px; bottom: auto; top: 8px; opacity: .7; }
+  .promo-band .b2 { display: none; }
+  .promo-band .sp1 { left: 12%; top: 16px; }
+  .promo-band .sp2 { display: none; }
+  /* Booking page: no text, so the badge sits beside the ticket */
+  .promo-sec.compact .promo-band { grid-template-areas: "till till" "title title" "badge ticket"; padding: 16px; align-items: center; }
+  .promo-sec.compact .promo-title { margin-bottom: 10px; font-size: 1.8rem; }
+  .promo-sec.compact .promo-badge { width: 76px; height: 76px; }
+  .promo-sec.compact .promo-badge b { font-size: 1.35rem; }
+  .promo-sec.compact .promo-ticket { margin-top: 0; flex-direction: column; align-items: stretch; text-align: center; padding: 8px; gap: 4px; }
+  .promo-sec.compact .promo-ticket .t-label { text-align: center; }
+}
