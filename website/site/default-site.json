@@ -46,6 +46,7 @@
     "couponNote": "",
     "seconds": 3
   },
+  "reviewShots": ["/reviews/whatsapp-1.webp", "/reviews/whatsapp-2.webp", "/reviews/whatsapp-3.webp", "/reviews/whatsapp-4.webp", "/reviews/whatsapp-5.webp"],
   "gallery": {
     "showOnHome": true,
     "title": "Fresh *sets*",
