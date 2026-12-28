@@ -2581,21 +2581,3 @@ h1 em, h2 em, h3 em, .hero h1 em, .pagehead h1 em, .promo-title em, .igband h2 e
   .bt-about-wrap, .bt-why-wrap, .bt-offer-band { margin-inline: 14px; }
 }
 @media (min-width: 900px) { .bt-badge { right: auto; left: -56px; bottom: 70px; } }
-
-/* Hero v2 (rojus: no arch, a nail photo as the hero background). */
-.bt-hero { position: relative; isolation: isolate; display: block !important; min-height: 0; padding: 0 !important; }
-.bt-hero-bg { position: absolute; z-index: -1; top: 0; right: 0; width: 100%; height: 470px; object-fit: cover; object-position: 50% 35%;
-  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
-.bt-hero .ed-copy { position: relative; padding: 400px 20px 40px !important; max-width: none !important; }
-.bt-hero .ed-copy::before { content: ""; position: absolute; z-index: -1; inset: 300px 0 0; background: linear-gradient(180deg, rgba(251, 228, 232, 0), #FBE4E8 120px); }
-.bt-badge { top: 300px; right: 16px; bottom: auto; left: auto; width: 104px; height: 104px; }
-.bt-badge b { font-size: 1.8rem; }
-@media (min-width: 900px) {
-  .bt-hero { min-height: 640px; }
-  .bt-hero-bg { width: 62%; height: 100%; object-position: 50% 40%;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%); }
-  .bt-hero .ed-copy { padding: 90px 0 90px max(40px, calc((100vw - 1180px) / 2)) !important; max-width: 640px !important; }
-  .bt-hero .ed-copy::before { content: none; }
-  .bt-badge { top: auto; bottom: 60px; right: 6vw; left: auto; width: 140px; height: 140px; }
-  .bt-badge b { font-size: 2.1rem; }
-}
