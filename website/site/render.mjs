@@ -337,7 +337,7 @@ export function layout(c, { path, title, description, body, jsonld = [], noindex
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${esc(url)}">`}
-<meta name="theme-color" content="#3E0A22">
+<meta name="theme-color" content="#5C0F2B">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(c.site.brand.name)}">
 <meta property="og:title" content="${esc(fullTitle)}">
@@ -355,7 +355,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta name="apple-mobile-web-app-title" content="Tide &amp; Tea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 ${splash(c) ? `<script>try{if(!sessionStorage.getItem("tt.splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("splash-on");sessionStorage.setItem("tt.splash","1")}}catch(e){}</script>` : ""}
@@ -517,76 +517,26 @@ export function home(c, now) {
   const homeSets = c.config.extensionTypes.filter((t) => t.id !== "pressons" && Number(t.price) > 0);
   const from = Math.min(...(homeSets.length ? homeSets : c.config.extensionTypes).map((t) => t.price));
   const k = c.site.contact;
-  const offer = promoOf(c);
-  const svcPhotos = ["/work/set-04.webp", "/work/set-10.webp", "/work/set-14.webp", "/work/set-09.webp", "/work/set-15.webp", "/work/set-13.webp"];
-  const svcCards = c.config.extensionTypes.filter((t) => !(t.id === "pressons" || /press[\s-]?on/i.test(t.name || ""))).slice(0, 4);
-  const heart = `<svg class="bt-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.4-4.5-9.4-9C1.1 8.1 3.1 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.6 0 5.6 3.6 4.1 7-2 4.5-9.4 9-9.4 9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
-  const ico = {
-    gem: `<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18 3-18"/>`,
-    heart: `<path d="M12 20s-7-4.3-9-8.6C1.6 8.2 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.4 3.2 4 6.4-2 4.3-9 8.6-9 8.6z"/>`,
-    home: `<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>`,
-    truck: `<path d="M2 6h11v10H2zM13 10h5l3 3v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>`,
-    clock: `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
-    spark: `<path d="M12 3c.5 4.6 4.4 8.5 9 9-4.6.5-8.5 4.4-9 9-.5-4.6-4.4-8.5-9-9 4.6-.5 8.5-4.4 9-9z"/>`,
-  };
-  const icon = (n) => `<svg class="bt-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ico[n]}</svg>`;
-  const area = serviceArea(c);
-  const ab = c.site.about || {};
   const body = `
-<section class="ed-hero bt-hero" aria-labelledby="edTitle">
+<section class="ed-hero" aria-labelledby="edTitle">
   <div class="ed-copy">
-    <p class="ed-eyebrow">Nails · Self care · Good vibes ${heart}</p>
-    <h1 id="edTitle" class="ed-h1">Nails that Turn Heads<span>with the Tide ${heart}</span></h1>
-    <p class="ed-body">Luxury nail services at your home across ${esc(area)}, plus reusable custom press-ons shipped anywhere in India.</p>
+    <p class="ed-eyebrow">Nail extensions · Home visits · Press-ons</p>
+    <h1 id="edTitle" class="ed-h1">Nails that turn heads.<span>with the tide</span></h1>
+    <p class="ed-body">Gel-X, acrylic, PolyGel and BIAB sets done at your home across Chennai, plus reusable custom press-ons shipped anywhere in India.</p>
     <div class="ed-cta">
-      <a class="ed-btn" href="/book/#book">Book your appointment <span aria-hidden="true">→</span></a>
+      <a class="ed-btn" href="/book/#book">Book a home visit</a>
       <a class="ed-link" href="/shop/">Shop press-ons</a>
     </div>
     <p class="ed-note">${showsPrices(c.config) && from > 0 && isFinite(from) ? `Sets from ${money(from)} · ` : ""}open Monday to Sunday</p>
   </div>
-  <figure class="ed-photo">${img("/work/set-04.webp", "Pink ombre almond nails with gold tips", "", true)}${offer ? `<a class="bt-badge" href="${esc(promoHref(offer))}"><b>${esc(String(offer.percent || "20% off").replace(/\s*off$/i, ""))}</b><span>OFF</span><small>${esc(offer.code)}</small></a>` : ""}</figure>
+  <figure class="ed-photo">${img("/work/set-04.webp", "Pink ombre almond nails with gold tips", "", true)}</figure>
 </section>
-${shows(c, "services") && svcCards.length ? `<section class="bt-services"><div class="wrap bt-svc-wrap">
-  <div class="bt-svc-intro">
-    <p class="bt-kicker">Our services</p>
-    <h2>Pamper <em>Yourself</em> ${heart}</h2>
-    <p>From classy gels to dreamy press-ons, we've got your nail mood covered.</p>
-    <a class="more" href="/services/">Explore all services →</a>
-  </div>
-  <div class="bt-svc-cards">${svcCards.map((t, i) => `<a class="bt-svc" href="/book/#book">${img(svcPhotos[i % svcPhotos.length], `${t.name} nails by ${c.site.brand.name}`)}<span class="bt-svc-txt"><b>${esc(t.name)}</b><small>${esc(t.description || "")}</small><small class="bt-svc-price">${setPrice(t, c.config, "from ")}</small></span><i aria-hidden="true">→</i></a>`).join("")}</div>
-</div></section>` : ""}
-<section class="bt-about"><div class="wrap bt-about-wrap">
-  <figure class="bt-about-pic">${img(ab.photo || "/akshaya.webp", ab.caption || "The artist behind Tide & Tea Nails")}</figure>
-  <div class="bt-about-copy">
-    <p class="bt-kicker">About Tide &amp; Tea Nails</p>
-    <h2>Beauty, Comfort and a Little <em>Tea</em> ${heart}</h2>
-    <p>We bring the nail studio to you: careful prep, pretty designs and good products, all from the comfort of your home.</p>
-    <a class="btn btn-primary" href="/about/">Know more <span aria-hidden="true">→</span></a>
-  </div>
-  <ul class="bt-feats">
-    <li>${icon("gem")}<span>Quality products</span></li>
-    <li>${icon("heart")}<span>Personalised designs</span></li>
-    <li>${icon("home")}<span>Home service across ${esc(area)}</span></li>
-    <li>${icon("truck")}<span>Press-ons shipped across India</span></li>
-  </ul>
-</div></section>
+${ticker(c)}
+${promoBand(c)}
 ${setsBanner(c)}
-<section class="bt-why"><div class="wrap bt-why-wrap">
-  <h2>Why choose <span>Tide &amp; Tea?</span></h2>
-  <ul>
-    <li>${icon("clock")}<span>Convenient home visits</span></li>
-    <li>${icon("gem")}<span>Quality you can feel</span></li>
-    <li>${icon("heart")}<span>Trendy &amp; custom designs</span></li>
-    <li>${icon("spark")}<span>Hygienic &amp; safe</span></li>
-  </ul>
-</div></section>
-
-${(showReviews.length || (c.site.reviewShots || []).length) && shows(c, "reviews") ? `<section class="section bt-reviews"><div class="wrap">
-  <div class="sec-head"><h2>Happy <em>Clients</em> ${heart}</h2><a class="more" href="/reviews/">${esc(tx(c, "home.reviewsLink"))}</a></div>
-  <div class="review-grid">${showReviews.map(reviewCard).join("")}</div>
-  ${reviewNote(showReviews)}
-  ${waShots(c)}
-  ${k.googleReviewUrl ? `<p class="center"><a class="btn btn-quiet" href="${esc(k.googleReviewUrl)}" rel="noopener" target="_blank">Read our Google reviews</a></p>` : ""}
+${shows(c, "services") ? `<section class="section"><div class="wrap">
+  <div class="sec-head"><h2>${rich(tx(c, "home.servicesTitle"))}</h2><a class="more" href="/services/">${esc(tx(c, "home.servicesLink"))}</a></div>
+  <div class="svc-grid">${c.config.extensionTypes.filter((t) => !(t.id === "pressons" || /press[\s-]?on/i.test(t.name || ""))).slice(0, 6).map((t) => `<a class="svc card" href="/book/#book"><h3>${esc(t.name)}</h3><p>${esc(t.description || "")}</p><span class="svc-price">${setPrice(t, c.config, "from ")}</span></a>`).join("")}</div>
 </div></section>` : ""}
 
 ${shopPicks.length && shows(c, "shop") ? `<section class="section"><div class="wrap">
@@ -594,11 +544,13 @@ ${shopPicks.length && shows(c, "shop") ? `<section class="section"><div class="w
   <div class="pgrid">${shopPicks.map((p) => productCard(c, p, now)).join("")}</div>
 </div></section>` : ""}
 
-${offer ? `<section class="bt-offer" data-promo data-ends="${esc(offer.endsAt || "")}"><div class="wrap"><div class="bt-offer-band">
-  <div class="bt-offer-copy"><p class="bt-offer-title">${rich(offer.title || "Manicure *Day*")} ${heart}</p><p>${esc(offer.text || "")}${offer.endsAt ? ` Till ${esc(promoEnds(offer))}.` : ""}</p></div>
-  <button type="button" class="bt-code" data-copy="${esc(offer.code)}" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy);this.querySelector('small').textContent='Copied!'"><small>Use code</small><b>${esc(offer.code)}</b></button>
-  <a class="bt-offer-btn" href="${esc(promoHref(offer))}">Book now <span aria-hidden="true">→</span></a>
-</div></div></section>` : ""}
+${(showReviews.length || (c.site.reviewShots || []).length) && shows(c, "reviews") ? `<section class="section"><div class="wrap">
+  <div class="sec-head"><h2>${rich(tx(c, "home.reviewsTitle"))}</h2><a class="more" href="/reviews/">${esc(tx(c, "home.reviewsLink"))}</a></div>
+  <div class="review-grid">${showReviews.map(reviewCard).join("")}</div>
+  ${reviewNote(showReviews)}
+  ${waShots(c)}
+  ${k.googleReviewUrl ? `<p class="center"><a class="btn btn-quiet" href="${esc(k.googleReviewUrl)}" rel="noopener" target="_blank">Read our Google reviews</a></p>` : ""}
+</div></section>` : ""}
 
 ${c.posts.length && shows(c, "blog") ? `<section class="section"><div class="wrap">
   <div class="sec-head"><h2>${rich(tx(c, "home.blogTitle"))}</h2><a class="more" href="/blog/">${esc(tx(c, "home.blogLink"))}</a></div>
@@ -612,7 +564,6 @@ ${c.areas.length && shows(c, "areas") ? `<section class="section areas-sec"><div
   <h2>${rich(tx(c, "home.areasTitle"))}</h2>
   <div class="area-chips">${c.areas.map((a) => `<a class="area-chip" href="/nail-extensions-in-${a.slug}/">${esc(a.name)}</a>`).join("")}</div>
 </div></section>` : ""}`;
-
   return {
     path: "/",
     html: layout(c, {
@@ -986,11 +937,11 @@ export function hi(c) {
 <meta property="og:description" content="${esc(c.site.brand.tagline)}">
 <meta property="og:image" content="${esc(absUrl(c, "/logo.png"))}">
 <meta property="og:url" content="${esc(absUrl(c, "/hi/"))}">
-<meta name="theme-color" content="#3E0A22">
+<meta name="theme-color" content="#5C0F2B">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>/* Seen the card before? Go straight on. */try{var t=new URLSearchParams(location.search).get("to")||"/";if(!/^\\/(?!\\/)/.test(t))t="/";window.__hiTo=t;if(localStorage.getItem("tt.hi.seen"))location.replace(t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${themeCss(c)}
 </head><body class="is-hi">${SPRITE}${body}
