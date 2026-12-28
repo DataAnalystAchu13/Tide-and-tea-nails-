@@ -2380,3 +2380,24 @@ details.extra > summary::before { background: var(--gum) !important; color: var(
 h3, .card h3, .svc h3, .price-card h3, .post-body h3, .hours-card h3, .kit h3, .pcard h3, .svc-grid .svc h3 { color: var(--wn) !important; font-family: var(--display) !important; }
 .ed-eyebrow { border-radius: 16px !important; line-height: 1.5 !important; }
 body { overflow-x: clip; }
+
+/* =====================================================================
+   OFFER POSTER: while the promo runs, the opening screen and the home
+   hero picture are the owner's Manicure Day poster. Delete to revert.
+   ===================================================================== */
+.splash-on .splash.psplash { --total: 4.6s; display: grid !important; place-items: center; padding: 0 !important;
+  background: #8E0A43 !important; animation: splash-out .6s ease 4.4s forwards; }
+.psplash-poster { display: block; width: min(100vw, calc(100dvh * .75), 560px); }
+.psplash-poster img { display: block; width: 100%; height: auto; animation: psIn .5s ease-out both; }
+@keyframes psIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.psplash .splash-skip { background: rgba(255, 255, 255, .92) !important; color: #8E0A43 !important; border: 0 !important;
+  border-radius: 999px !important; font: 800 .8rem "DM Sans", system-ui, sans-serif !important; letter-spacing: .1em; top: max(16px, env(safe-area-inset-top, 0px)); right: 16px; bottom: auto; left: auto; transform: none; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.ed-photo.is-poster { background: #8E0A43; }
+.ed-photo.is-poster a { display: block; height: 100%; }
+.ed-photo.is-poster img { aspect-ratio: 1086 / 1448 !important; width: 100%; height: auto !important; object-fit: contain !important; border-radius: 0 !important; }
+.ed-photo.is-poster::after { display: none !important; }
+@media (min-width: 900px) {
+  .ed-photo.is-poster { align-self: stretch !important; border-radius: 40px 0 0 40px; overflow: hidden; }
+  .ed-photo.is-poster img { height: 100% !important; aspect-ratio: auto !important; }
+}
+@media (prefers-reduced-motion: reduce) { .psplash-poster img { animation: none; } }

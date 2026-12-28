@@ -70,6 +70,11 @@ export function themeCss(c) {
 /* Opening screen: the four booking steps play once per visit, then fade into the page.
    Pure CSS timing, so it always ends even if a script fails. Skipped for reduced motion. */
 function splash(c) {
+  const offer = promoOf(c);
+  if (offer) return `<div class="splash psplash" role="dialog" aria-label="${esc(offer.badge || "Offer")}">
+  <a class="psplash-poster" href="${esc(promoHref(offer))}"><img src="/img/manicure-day-poster-720.webp" srcset="/img/manicure-day-poster-720.webp 720w, /img/manicure-day-poster.webp 1086w" sizes="(max-width: 600px) 100vw, 560px" alt="Manicure Day: New Year offer, 20% off with code ${esc(offer.code)}, till ${esc(promoEnds(offer))}" width="1086" height="1448" fetchpriority="high"></a>
+  <button type="button" class="splash-skip" onclick="document.documentElement.classList.remove('splash-on')">Skip</button>
+</div>`;
   if (!shows(c, "steps")) return "";
   const steps = (c.site.texts.steps || []).filter((x) => x && x.title).slice(0, 4);
   if (!steps.length) return "";
@@ -524,7 +529,7 @@ export function home(c, now) {
     </div>
     <p class="ed-note">${showsPrices(c.config) && from > 0 && isFinite(from) ? `Sets from ${money(from)} · ` : ""}open Monday to Sunday</p>
   </div>
-  <figure class="ed-photo">${img(h.heroImage || "/work/set-14.webp", h.heroImage ? "A Tide & Tea nail set" : "A client's hand with nude almond nails, gold lines, pearls and white 3D flowers", "", true)}</figure>
+  ${promoOf(c) ? `<figure class="ed-photo is-poster"><a href="${esc(promoHref(promoOf(c)))}"><img src="/img/manicure-day-poster-720.webp" srcset="/img/manicure-day-poster-720.webp 720w, /img/manicure-day-poster.webp 1086w" sizes="(max-width: 899px) 100vw, 50vw" alt="Manicure Day poster: New Year offer, 20% off with code ${esc(promoOf(c).code)}" width="1086" height="1448" fetchpriority="high" decoding="async"></a></figure>` : `<figure class="ed-photo">${img(h.heroImage || "/work/set-14.webp", h.heroImage ? "A Tide & Tea nail set" : "A client's hand with nude almond nails, gold lines, pearls and white 3D flowers", "", true)}</figure>`}
 </section>
 ${ticker(c)}
 ${promoBand(c)}
