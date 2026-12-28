@@ -2599,3 +2599,25 @@ h1 em, h2 em, h3 em, .hero h1 em, .pagehead h1 em, .promo-title em, .igband h2 e
   .bt-badge { top: auto; bottom: 60px; right: 6vw; left: auto; width: 140px; height: 140px; }
   .bt-badge b { font-size: 2.1rem; }
 }
+
+/* Hero v3 (rojus: "the fade looks ugly"): full, sharp photo; text on a frosted card. */
+.bt-hero { min-height: 0 !important; padding: 300px 14px 22px !important; }
+.bt-hero-bg { inset: 0 !important; width: 100% !important; height: 100% !important; object-position: 50% 30% !important; -webkit-mask-image: none !important; mask-image: none !important; }
+.bt-hero .ed-copy { padding: 26px 22px 24px !important; max-width: none !important; border-radius: 28px; background: rgba(252, 234, 236, .86); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 24px 50px -24px rgba(62, 10, 34, .5); }
+.bt-hero .ed-copy::before { content: none !important; }
+.bt-badge { top: 170px !important; right: 18px !important; bottom: auto !important; left: auto !important; }
+@media (min-width: 900px) {
+  .bt-hero { min-height: 660px !important; display: flex !important; align-items: center; padding: 60px max(40px, calc((100vw - 1180px) / 2)) !important; }
+  .bt-hero-bg { object-position: 50% 40% !important; }
+  .bt-hero .ed-copy { max-width: 600px !important; padding: 44px 44px 38px !important; border-radius: 34px; }
+  .bt-badge { top: auto !important; bottom: 60px !important; right: 6vw !important; }
+}
+@media (max-width: 899px) {
+  .bt-hero-bg { height: 520px !important; bottom: auto !important; object-position: 55% 62% !important; }
+  .bt-hero .ed-copy { background: rgba(252, 234, 236, .94); }
+}
+@media (max-width: 899px) {
+  .bt-hero .ed-copy { background: #FCEAEC !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .bt-badge { top: 18px !important; }
+}
