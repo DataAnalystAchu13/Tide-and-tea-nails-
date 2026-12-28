@@ -544,7 +544,7 @@ export function home(c, now) {
     </div>
     <p class="ed-note">${showsPrices(c.config) && from > 0 && isFinite(from) ? `Sets from ${money(from)} · ` : ""}open Monday to Sunday</p>
   </div>
-  <figure class="ed-photo">${img(h.heroImage || "/work/set-14.webp", h.heroImage ? "A Tide & Tea nail set" : "A client's hand with nude almond nails, gold lines, pearls and white 3D flowers", "", true)}${offer ? `<a class="bt-badge" href="${esc(promoHref(offer))}"><b>${esc(String(offer.percent || "20% off").replace(/\s*off$/i, ""))}</b><span>OFF</span><small>${esc(offer.code)}</small></a>` : ""}</figure>
+  <figure class="ed-photo">${img("/work/set-04.webp", "Pink ombre almond nails with gold tips", "", true)}${offer ? `<a class="bt-badge" href="${esc(promoHref(offer))}"><b>${esc(String(offer.percent || "20% off").replace(/\s*off$/i, ""))}</b><span>OFF</span><small>${esc(offer.code)}</small></a>` : ""}</figure>
 </section>
 ${shows(c, "services") && svcCards.length ? `<section class="bt-services"><div class="wrap bt-svc-wrap">
   <div class="bt-svc-intro">

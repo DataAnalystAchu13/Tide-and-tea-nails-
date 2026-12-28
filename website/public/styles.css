@@ -2581,3 +2581,7 @@ h1 em, h2 em, h3 em, .hero h1 em, .pagehead h1 em, .promo-title em, .igband h2 e
   .bt-about-wrap, .bt-why-wrap, .bt-offer-band { margin-inline: 14px; }
 }
 @media (min-width: 900px) { .bt-badge { right: auto; left: -56px; bottom: 70px; } }
+
+/* Hero photo only (rojus: no arch, a nail photo that suits the hero). */
+.bt-hero .ed-photo img { border-radius: 28px !important; object-position: 55% 60% !important; }
+@media (min-width: 900px) { .bt-hero .ed-photo img { border-radius: 32px !important; } }
